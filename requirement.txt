@@ -1,0 +1,721 @@
+# ROLE: Senior Laravel Full-Stack Developer & UI/UX Architect
+
+Act as a Senior Laravel Developer, Software Architect, Database Designer, and Professional UI/UX Designer.
+
+I want you to explore my existing Laravel project and transform the existing UI into a modern, professional, scalable, and production-ready Course Management & Learning Management System (LMS).
+
+## 1. IMPORTANT: FIRST EXPLORE THE EXISTING PROJECT
+
+Before writing or modifying any code:
+
+1. Explore the complete Laravel project structure.
+2. Inspect existing routes, controllers, models, migrations, services, middleware, policies, requests, and Blade components.
+3. Explore the existing frontend, backend, and student dashboard UI.
+4. Identify the current design system, colors, typography, spacing, reusable components, layouts, and navigation.
+5. Understand existing authentication, roles, and permissions.
+6. Identify reusable code and existing database relationships.
+7. Check installed packages and Laravel version.
+
+### Existing Blade directories
+
+Frontend:
+- `resources/views/frontend/pages/
+
+Student:
+- `resources/views/student`
+
+Backend:
+- `resources/views/backend/pages`
+
+Do not unnecessarily replace existing architecture or rewrite working functionality.
+
+Preserve existing design conventions where appropriate, but improve the overall UI to a modern professional standard.
+
+Do not create duplicate functionality, tables, routes, or components.
+
+---
+
+# 2. SYSTEM OVERVIEW
+
+Build a complete LMS with four main user types:
+
+1. Visitor / Guest
+2. Student
+3. Trainer
+4. Admin
+
+
+## 3. VISITOR / PUBLIC FRONTEND
+
+Visitors should be able to explore courses without logging in.
+
+### Course browsing
+- View all available courses.
+- View course details.
+- View course duration, price, description, and available slots.
+- View course content overview.
+- View available trainers where appropriate.
+- Search and filter courses.
+- View available enrollment slots.
+- Check slot availability before enrolling.
+
+### Enrollment process
+
+A visitor can enroll in multiple courses and multiple slots.
+
+Requirements:
+
+- Show selected courses and slots in the checkout.
+- Calculate the total amount.
+- Show an enrollment summary.
+- Allow guest enrollment without registration.
+
+
+
+follow UI
+
+If the student is already logged in:
+- Automatically identify the student.
+- Do not display the enrollment information form.
+- Allow direct enrollment.
+- Allow the student to select additional courses and slots.
+
+If the visitor is not logged in:
+- Display an enrollment form.
+- Collect necessary student information.
+- Create or associate the student account appropriately.
+- Complete enrollment after successful validation.
+
+### Payment
+
+Payment integration will be implemented later.
+
+For now:
+- Design the payment-ready architecture.
+- Create a payment status field.
+- Support pending, paid, failed, and refunded statuses.
+- Keep payment logic separate from enrollment logic.
+- Do not implement fake payment processing.
+
+### Success page
+
+After successful enrollment:
+- Display enrollment confirmation.
+- Show enrolled courses and slots.
+- Show enrollment reference number.
+- Provide a link to the student dashboard.
+- Allow receipt download when available.
+
+---
+
+# 4. STUDENT DASHBOARD
+
+Create a professional student dashboard under:
+
+`resources/views/student`
+
+### Dashboard features
+
+- Total enrolled courses.
+- Active courses.
+- Completed courses.
+- Upcoming course slots.
+- Pending assignments.
+- Completed assignments.
+- Quiz progress.
+- Recent activities.
+- Downloadable certificates.
+- Downloadable enrollment receipts.
+
+### My Courses
+
+Students can:
+- View all enrolled courses.
+- View multiple slots for each course.
+- View course details.
+- Access only permitted course resources.
+- View course progress.
+- Continue learning from the last completed lesson.
+- View trainer information.
+- View course completion status.
+
+### Student enrollment history
+
+- View all enrollments.
+- View enrollment details.
+- View payment status.
+- Download receipts.
+- View enrollment documents.
+- Download course-wise certificates.
+
+### Student documents
+
+Students must be able to upload:
+- Assessment Documents
+- Required documents
+
+student can view
+- Enrolment Documents
+- Confirmation Letter
+- Signed Terms
+- Academic Transcript
+
+
+Allow students to view uploaded documents and their review status.
+
+### Student assignment submissions
+
+- View assignments assigned by trainers.
+- Upload assignment files.
+- Submit assignment answers.
+- View submission history.
+- View trainer feedback.
+- View marks.
+- View pass/fail status.
+- Display remaining submission attempts.
+
+Enforce submission limits individually for each student and assignment.
+
+---
+
+# 5. COURSE ACCESS AND PERMISSION MANAGEMENT
+
+Implement course-level and resource-level access control.
+
+Admin and trainers can assign student access levels:
+
+- Gold
+- Silver
+- Premium
+
+The permission system must be flexible and extensible.
+
+Requirements:
+
+- Admin can configure course permissions.
+- Trainer can assign permissions to students in their own courses.
+- Student can access only authorized courses and resources.
+- Restrict unauthorized course URLs and lesson URLs.
+- Restrict downloadable resources according to permissions.
+- Display appropriate locked-content UI for inaccessible resources.
+
+Do not rely only on hiding Blade menu items.
+
+Enforce authorization using dedicated authorization services for course permission.
+
+---
+
+# 6. ADMIN PANEL
+
+Create a complete administration interface under:
+
+`resources/views/backend/pages`
+
+## Course Management
+
+Admin can:
+
+- Create courses.
+- Update courses.
+
+- Manage course enrollment availability.
+- Assign trainers.
+- Create multiple course slots.
+
+Course category is optional. Do not force category selection.
+
+## Course Slots
+
+Each course can have multiple slots.
+
+
+
+Prevent over-enrollment and duplicate enrollment.
+
+Use database transactions and appropriate locking where needed to prevent capacity race conditions.
+
+Allow students to enroll in multiple slots and courses, subject to business rules.
+
+## Course Content Modules
+
+Admin can create multiple content modules under a course.
+
+Each content module can contain multiple lessons.
+
+Example:
+
+Course
+  ├── Content Module 1
+  │     ├── Lesson 1
+  │     ├── Lesson 2
+  │     └── Lesson 3
+  │
+  └── Content Module 2
+        ├── Lesson 1
+        └── Lesson 2
+
+### Dynamic lesson page builder
+
+This is an important requirement.
+
+First Explore Content Module and lesson UI(do not change UI)
+
+lesson content add later (it will be static or dynamic)
+
+When creating or editing a lesson, admin must select a lesson field type:
+
+1. Text
+2. Link
+3. file
+
+If admin selects Text:
+- Create a dedicated lesson content page.
+- Provide a rich text editor /Html code store/save/update.
+- Support headings, paragraphs, images, lists, tables, and other educational content.
+- Save the lesson content separately.
+- Allow preview before publishing.
+
+
+Do not create a separate hardcoded Blade file for every lesson.
+
+
+Course content modules are primarily for reading and learning.
+
+Students should have read-only access.
+
+---
+
+# 7. COURSE QUIZ MODULES
+
+Quiz modules must be managed separately from content modules.
+
+Each course can have multiple quiz modules, and each quiz module can contain multiple lessons.
+
+Example:
+
+Course
+  └── Quiz Module 1
+        ├── Lesson 1
+        ├── Lesson 2
+        └── Lesson 3
+
+
+### Quiz Lesson completion workflow
+
+Students must follow a sequential learning process.
+
+1. Open a lesson.
+base Quiz module lesson basic-first-aid-part-1.blade.php
+
+### Short quizzes
+
+Each lesson can have quiz.
+
+Support:
+- Multiple-choice questions.
+- Correct answer configuration.
+- Pass marks.
+- Automatic grading.
+- Attempt tracking.
+- Quiz result history.
+
+Display:
+- Total questions.
+- Correct answers.
+- Obtained marks.
+- Pass marks.
+- Pass/fail status.
+
+### Progress tracking
+
+Track completion at Quiz Module:
+
+- Module progress.
+- Lesson progress.
+
+
+Admin and trainers should be able to monitor student progress.
+
+Students must be able to see:
+
+- Completed modules.
+- Incomplete modules.
+- Completed lessons.
+- Locked lessons.
+- Passed quizzes.
+- Failed quizzes.
+
+Do not allow students to skip mandatory learning content.
+
+Track progress separately for each student and their enrolled course/slot where appropriate.
+
+---
+
+# 8. TRAINER DASHBOARD
+
+Trainers should only access permission which give admin.
+
+### Trainer dashboard
+
+Display:
+- Assigned courses.
+- Assigned slots.
+- Total enrolled students.
+- Upcoming classes.
+- Pending assignment reviews.
+- Student progress.
+- Recent submissions.
+
+### Course and slot management
+
+Trainers can:
+- View their assigned courses.
+- View their assigned slots.
+- View enrolled students.
+- View student enrollment details.
+- View student documents.
+- Update student enrollment information where authorized.
+
+Trainers must not access other trainers' courses or students.
+
+### Student permission management
+
+Trainers can assign:
+- Gold
+- Silver
+- Premium
+
+Permissions to students within their assigned courses.
+
+### Assignment management
+
+Trainers can create assignments.
+
+Support two assignment types:
+
+1. All Students
+2. Individual Student
+
+All Students:
+- Create an assignment for all eligible students enrolled in a selected course or slot.
+
+Individual Student:
+- Select a specific student.
+- Create an assignment only for that student.
+
+
+### Assignment submission restrictions
+
+Submission limits must be configurable per student.
+
+For example:
+- Student A: 2 attempts.
+- Student B: 3 attempts.
+- Student C: 1 attempt.
+
+Do not use only one global submission limit.
+
+Validate the submission limit on the backend.
+
+### Assignment review
+
+Trainer can:
+- View submitted assignments.
+- Download submitted files.
+- Review student answers.
+- Add feedback.
+- Assign marks.
+- Mark as Passed or Failed.
+- Request resubmission where permitted.
+- View submission history.
+
+Students should see the review result and trainer feedback.
+
+---
+
+# 9. CERTIFICATES AND RECEIPTS
+
+## Course-wise certificates
+
+Students may enroll in multiple courses.
+
+Therefore, certificates must be generated and managed separately for each course.
+
+Requirements:
+- Generate certificates after course completion.
+- Validate course completion requirements.
+- Support certificate templates.
+- Include student name.
+- Course name.
+- Completion date.
+- Certificate reference number.
+- Download PDF.
+- Prevent duplicate certificate generation.
+
+certificate download limition (1-2 time)
+
+## Enrollment receipts
+
+Students can download enrollment receipts.
+
+Receipts should include:
+- Receipt number.
+- Student information.
+- Enrolled courses.
+- Selected slots.
+- Enrollment date.
+- Amount.
+- Payment status.
+- Organization information.
+
+Keep receipt generation independent of payment gateway integration.
+
+---
+
+# 10. DATABASE ARCHITECTURE
+
+Before implementing migrations, inspect the existing database.
+
+Design normalized database relationships.
+
+Potential entities include:
+
+- course_categories (optional)
+- courses
+- course_slots
+- course_trainers
+- course_enrollments
+- enrollment_items
+- student_documents
+- course_permissions
+- course_content_modules
+- course_content_lessons
+- course_quiz_modules
+- course_quiz_lessons
+- quiz_questions
+- quiz_options
+- quiz_attempts
+- student_module_progress
+- student_lesson_progress
+- assignments
+- assignment_students
+- assignment_submissions
+- assignment_reviews
+- certificates
+- receipts
+
+These are proposed entities, not mandatory table names.
+
+Reuse existing tables where possible.
+
+Important database requirements:
+- Add foreign keys.
+- Add appropriate indexes.
+- Add unique constraints.
+- Use decimal types for financial values.
+- Use transactions for multi-step enrollment.
+- Avoid unnecessary JSON columns for relational data.
+- Support soft deletes where appropriate.
+- Maintain timestamps.
+- Define clear Eloquent relationships.
+
+Design the schema before creating migrations.
+
+---
+
+# 11. LARAVEL DEVELOPMENT STANDARDS
+
+Follow modern Laravel best practices and the existing project's Laravel version.
+
+Use:
+
+- Thin controllers.
+- Service classes for business logic.
+- Form Request validation.
+- Eloquent relationships.
+- Middleware for role-based restrictions (explore my project do not change ).
+- Database transactions.
+- Reusable Blade components.
+- Named routes.
+- Route model binding.
+- Proper exception handling.
+- Consistent response handling.
+
+
+Do not put complex business logic directly inside controllers or Blade files.
+
+Use Form Requests for all important create/update operations.
+
+---
+
+# 12. UI/UX DESIGN REQUIREMENTS
+
+My goal is a modern, professional, production-grade application.
+
+Explore the existing design system first.
+
+Then improve the UI consistently across all interfaces.
+
+
+
+### Student dashboard
+
+- Modern learning dashboard.
+- Course progress cards.
+- Interactive lesson navigation.
+- Clear locked/unlocked states.
+- Progress indicators.
+- Quiz result screens.
+- Assignment submission interface.
+- Document management UI.
+
+### Trainer dashboard
+
+- Assigned course overview.
+- Student management tables.
+- Assignment review workspace.
+- Student progress monitoring.
+- Permission management interface.
+
+### Design standards
+
+- Mobile-first responsive design.
+- Consistent spacing and typography.
+- Accessible color contrast.
+- Clear visual hierarchy.
+- Proper loading states.
+- Empty states.
+- Error states.
+- Success feedback.
+- Confirmation before destructive actions.
+
+Use the project's existing Tailwind CSS, Alpine.js, Blade components, and icon library if already installed.
+
+Avoid introducing unnecessary frontend frameworks.
+
+---
+
+# 13. SECURITY AND PRODUCTION REQUIREMENTS
+
+Security is mandatory.
+
+Implement:
+
+- Server-side authorization.
+- CSRF protection.
+- Request validation.
+- Secure file uploads.
+- File type and size validation.
+- Private storage for student documents and assignments.
+- Protected download routes.
+- Ownership verification.
+- Enrollment verification.
+- Quiz attempt validation.
+- Assignment attempt validation.
+- Course slot capacity validation.
+- Protection against unauthorized record access.
+- Audit-friendly status tracking.
+
+Do not expose private student documents through public storage URLs.
+
+Do not trust frontend-submitted prices, permissions, marks, or enrollment statuses.
+
+Always calculate and validate critical values on the server.
+
+---
+
+# 14. IMPLEMENTATION STRATEGY
+
+Do not attempt to implement everything in one huge operation.
+
+Work in structured phases.
+
+### Phase 1: Project exploration
+- Inspect architecture.
+- Understand UI.
+- Identify existing functionality.
+- Prepare implementation plan.
+- Identify missing functionality.
+
+### Phase 2: Database and architecture
+- Design relationships.
+- Prepare migrations.
+- Create models.
+- Define enums.
+- Define policies.
+- Define service architecture.
+
+### Phase 3: Admin course management
+- Course CRUD.
+- Slot management.
+- Trainer assignment.
+- Course content modules.
+- Quiz module management.
+
+### Phase 4: Public frontend and enrollment
+- Course listing.
+- Course details.
+- Slot selection.
+- Guest enrollment.
+- Authenticated enrollment.
+- Multiple course/slot checkout.
+- Enrollment success.
+- Payment-ready architecture.
+
+### Phase 5: Student dashboard
+- Student dashboard.
+- My courses.
+- Course access.
+- Learning interface.
+- Lesson progress.
+- Quiz workflow.
+- Document upload.
+- Assignment submission.
+- Certificates.
+- Receipts.
+
+### Phase 6: Trainer dashboard
+- Assigned courses and slots.
+- Student management.
+- Permission management.
+- Assignment creation.
+- Assignment review.
+- Student progress monitoring.
+
+
+---
+
+# 15. IMPORTANT EXECUTION RULES
+
+1. First explore my existing project. Do not start coding before understanding it.
+2. Do not destroy existing working functionality.
+3. Do not create duplicate models, migrations, routes, or components.
+4. Do not use dummy data for actual application functionality.
+5. Do not hardcode permissions.
+6. Do not implement payment gateway integration yet.
+7. Use reusable Blade components and layouts.
+8. Follow consistent naming conventions.
+9. Implement backend validation for every important operation.
+10. Ensure the frontend and backend workflows are fully connected.
+11. Do not leave incomplete buttons or fake interactions.
+12. Do not create unnecessary abstractions.
+13. Do not modify unrelated project modules.
+14. Keep the existing application compatible with its current Laravel version and dependencies.
+15. After each phase, explain the changes and verify the implementation before proceeding.
+
+## FINAL OBJECTIVE
+
+Deliver a complete, scalable, secure, modern Laravel LMS where:
+
+- Visitors can browse courses and enroll in multiple courses and slots.
+- Students can access their enrolled courses and learning resources.
+- Admins can manage courses, slots, trainers, modules, lessons, and permissions.
+- Trainers can manage their assigned students, assignments, reviews, and permissions.
+- Students can complete learning modules, take quizzes, track progress, upload assignments, and download course-wise certificates and enrollment receipts.
+
+The entire application must have a consistent, professional UI and follow production-grade Laravel development practices.
+
+**START WITH PHASE 1: EXPLORE MY EXISTING PROJECT AND PRESENT A COMPLETE IMPLEMENTATION PLAN. DO NOT MODIFY ANY FILES UNTIL THE INITIAL PROJECT ANALYSIS IS COMPLETE.**
+
+-----------------------
+I access you my project do ask again 

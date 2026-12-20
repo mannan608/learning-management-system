@@ -20,6 +20,7 @@ return new class extends Migration
             // Document information
             $table->string('name');
             $table->string('document_type')->nullable();
+            $table->enum('review_status', ['pending', 'approved', 'rejected'])->default('pending');
 
             $table->foreignId('course_id')
                 ->nullable()
@@ -36,6 +37,13 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('users')
                 ->nullOnDelete();
+
+            $table->foreignId('reviewed_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+            $table->timestamp('reviewed_at')->nullable();
+            $table->text('review_notes')->nullable();
 
             $table->timestamps();
         });

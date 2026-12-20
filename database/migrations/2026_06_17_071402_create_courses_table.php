@@ -29,6 +29,7 @@ return new class extends Migration
 
             $table->longText('description')->nullable();
             $table->decimal('price', 10, 2)->nullable();
+            $table->decimal('sale_price', 10, 2)->nullable();
             $table->string('duration')->nullable();
 
             // Optional CPR inclusion
@@ -38,6 +39,7 @@ return new class extends Migration
 
             $table->enum('status', ['active', 'inactive'])
                 ->default('active');
+            $table->boolean('is_enrollment_open')->default(true);
 
             $table->foreignId('created_by')->nullable();
             $table->foreignId('updated_by')->nullable();

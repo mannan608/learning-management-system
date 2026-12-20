@@ -17,6 +17,7 @@ return new class extends Migration
 
             $table->enum('type', ['content', 'quiz'])->default('content');
             $table->string('title');
+            $table->string('slug')->nullable();
             $table->text('description')->nullable();
             $table->unsignedInteger('order')->default(0);
             $table->enum('status', ['active', 'inactive'])->default('active');
@@ -24,6 +25,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
+            $table->unique(['course_id', 'slug']);
             $table->index(['course_id', 'type']);
             $table->index('status');
         });
