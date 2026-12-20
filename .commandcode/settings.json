@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "powershell",
+      "Shell(findstr:*)",
+      "Shell(php artisan tinker --execute=\"Auth::loginUsingId(2); $res = app()->handle(Illuminate\\Http\\Request::create('/admin/courses/3/edit', 'GET')); $c = $res->getContent(); echo 'status=' . $res->getStatusCode() . ' len=' . strlen($c) . PHP_EOL; echo 'hasEditCourse=' . (str_contains($c, 'Edit Course') ? 'yes' : 'no') . PHP_EOL; foreach (['undefined relationship','RelationNotFoundException','Server Error','includesCpr: true','includesCpr: false','includeRows:'] as $needle) { echo $needle . '=' . (str_contains($c, $needle) ? 'yes' : 'no') . PHP_EOL; } preg_match('/includeRows: (\\[.*?\\])/s', $c, $m); echo 'rows=' . ($m[1] ?? 'n/a') . PHP_EOL; preg_match('/includesCpr: (\\w+)/', $c, $m2); echo 'cpr=' . ($m2[1] ?? 'n/a') . PHP_EOL;\")",
+      "Shell(php artisan tinker --execute=\"Auth::loginUsingId(2); $res = app()->handle(Illuminate\\Http\\Request::create('/admin/courses/3/edit', 'GET')); echo 'http status=' . $res->getStatusCode() . PHP_EOL; echo 'method_exists after request=' . (method_exists(App\\Models\\Course::class, 'includes') ? 'yes' : 'no') . PHP_EOL; try { App\\Models\\Course::findOrFail(3)->load('includes'); echo 'direct load ok' . PHP_EOL; } catch (Throwable $e) { echo 'direct load threw: ' . get_class($e) . PHP_EOL; }\")",
+      "Shell(findstr /i /n \"responsecache\" composer.json; findstr /s /n /i /c:\"CacheResponse\" /c:\"pagecache\" app\\Http\\*.php 2>nul)",
+      "Shell(php artisan tinker --execute=\"try { App\\Models\\Course::findOrFail(3)->fresh(['category','includes']); echo 'fresh ok' . PHP_EOL; } catch (Throwable $e) { echo 'fresh threw: ' . get_class($e) . ': ' . $e->getMessage() . PHP_EOL; }\")",
+      "Shell(php artisan tinker --execute=\"Auth::loginUsingId(2); $course = App\\Models\\Course::findOrFail(3); $origName = $course->name; $data = ['name' => $origName . ' TEST', 'includes_cpr' => '1', 'includes' => [['title' => 'NEW ITEM']]]; try { app(App\\Repositories\\Interfaces\\CourseRepositoryInterface::class)->update($course, $data, Illuminate\\Http\\Request::create('/','POST')); echo 'update returned ok' . PHP_EOL; } catch (Throwable $e) { echo 'update threw: ' . get_class($e) . PHP_EOL; } echo 'name now=' . App\\Models\\Course::find(3)->name . PHP_EOL; echo 'includes now=' . json_encode(App\\Models\\Course::find(3)->includes_cpr) . PHP_EOL;\")",
+      "Shell(php artisan tinker --execute=\"$c = App\\Models\\Course::find(3); $c->forceFill(['name' => 'Hello, this is an automated test data entry for QA testing.', 'includes_cpr' => ['HLTAID009 – Provide cardiopulmonary resuscitation', 'HLTAID010 – Provide basic emergency life support']])->save(); $c = App\\Models\\Course::find(3); echo 'restored name=' . $c->name . PHP_EOL; echo 'restored includes=' . json_encode($c->includes_cpr) . PHP_EOL;\")"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
