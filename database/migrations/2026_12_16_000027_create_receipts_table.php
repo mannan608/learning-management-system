@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('receipts', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
             $table->string('receipt_number')->unique();
 
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();

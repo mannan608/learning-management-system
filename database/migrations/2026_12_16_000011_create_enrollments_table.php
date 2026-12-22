@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
 
             $table->foreignId('enrollment_batch_id')
                 ->nullable()
