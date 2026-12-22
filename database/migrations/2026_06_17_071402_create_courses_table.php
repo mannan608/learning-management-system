@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
 
             // Optional course category
             $table->foreignId('course_category_id')

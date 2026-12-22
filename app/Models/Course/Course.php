@@ -13,7 +13,6 @@ class Course extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'uuid',
         'course_category_id',
         'name',
         'code',

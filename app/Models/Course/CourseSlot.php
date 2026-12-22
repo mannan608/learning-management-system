@@ -16,9 +16,6 @@ class CourseSlot extends Model
     use SoftDeletes;
 
     protected $fillable = [
-
-        'uuid',
-
         'course_id',
 
         'training_center_id',

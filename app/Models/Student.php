@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
-use App\Models\LMS\Enrollment;
+use App\Models\Assignment\AssignmentSubmission;
+use App\Models\Course\Course;
+use App\Models\Course\Document;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
 {
     // use SoftDeletes;
 
-     protected $fillable = [
+    protected $fillable = [
         'user_id',
         'date_of_birth',
         'usi',
@@ -72,16 +73,16 @@ class Student extends Model
         'ncver_consent',
     ];
 
-  protected $casts = [
+    protected $casts = [
 
-    'date_of_birth' => 'date',
-    'has_disability' => 'boolean',
-    'postal_same_as_residential' => 'boolean',
-    'attending_secondary_school' => 'boolean',
-    'ncver_consent' => 'boolean',
-    'qualifications_completed' => 'array',
+        'date_of_birth' => 'date',
+        'has_disability' => 'boolean',
+        'postal_same_as_residential' => 'boolean',
+        'attending_secondary_school' => 'boolean',
+        'ncver_consent' => 'boolean',
+        'qualifications_completed' => 'array',
 
-];
+    ];
 
     public function user(): BelongsTo
     {
@@ -104,13 +105,8 @@ class Student extends Model
         return $this->hasMany(AssignmentSubmission::class);
     }
 
-    public function enrollments()
-{
-    return $this->hasMany(Enrollment::class);
-}
-public function documents()
-{
-    return $this->morphMany(Document::class, 'documentable');
-}
-
+    public function documents()
+    {
+        return $this->morphMany(Document::class, 'documentable');
+    }
 }

@@ -17,13 +17,9 @@ return new class extends Migration
 
             $table->string('title');
             $table->string('slug');
-            $table->enum('type', ['lesson', 'quiz', 'assignment'])->default('lesson');
+            $table->enum('type', ['content', 'quiz']);
 
-            $table->longText('content')->nullable();
-            $table->text('summary')->nullable();
-            $table->unsignedInteger('duration_minutes')->nullable();
-            $table->unsignedTinyInteger('pass_mark')->nullable();
-
+           
             $table->boolean('status')->default(true);
             $table->unsignedInteger('order')->default(0);
 
