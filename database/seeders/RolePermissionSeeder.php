@@ -59,31 +59,7 @@ class RolePermissionSeeder extends Seeder
             'seo.create',
             'seo.edit',
             'seo.delete',
-            'seo.manage',
-
-            // University permissions
-            'university.list',
-            'university.create',
-            'university.view',
-            'university.status.change',
-            'university.edit',
-            'university.delete',
-            'university.manage',
-
-            // Campus permissions
-            'campus.list',
-            'campus.create',
-            'campus.view',
-            'campus.edit',
-            'campus.delete',
-
-            // Provider permissions
-            'provider.list',
-            'provider.create',
-            'provider.view',
-            'provider.edit',
-            'provider.delete',
-
+            'seo.manage',      
 
 
             // Course Resource permissions
@@ -157,13 +133,8 @@ class RolePermissionSeeder extends Seeder
             'course-slot.delete',
             'course-slot.status.change',
 
-            'modules.manage',
-            'modules.list',
-            'modules.view',
-            'modules.create',
-            'modules.edit',
-            'modules.delete',
-            'modules.status.change',
+            'module.manage',
+            'module.list',
 
             // Quiz permissions
             'quizzes.list',

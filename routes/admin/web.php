@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\Catelog\CourseCategoryController;
 use App\Http\Controllers\Admin\Catelog\TrainingCenterController;
 use App\Http\Controllers\Admin\Course\CourseController;
+use App\Http\Controllers\Admin\Course\CourseModuleController;
 use App\Http\Controllers\Admin\Course\CourseSlotController;
 use App\Http\Controllers\Admin\Course\Modules\ContentModuleController;
 use App\Http\Controllers\Admin\Course\Modules\QuizModuleController;
@@ -58,11 +59,16 @@ Route::prefix('{role}')
         Route::resource('training-centers', TrainingCenterController::class);
         Route::resource('course-categories', CourseCategoryController::class);
 
+        //Course Module (must be registered before the courses resource
+        // so it is not captured by the courses/{course} route)
+        Route::get('courses/module', [CourseModuleController::class, 'index'])->name('modules.index');
+
         // Courses & Slots
         Route::resource('courses', CourseController::class);
         Route::resource('course-slots', CourseSlotController::class);
 
         Route::get('courses/{course}/slots', [StudentController::class, 'courseSlots'])->name('courses.slots');
+
 
         // Course Documents
         Route::prefix('courses/{course}')->controller(CourseController::class)->group(function () {
