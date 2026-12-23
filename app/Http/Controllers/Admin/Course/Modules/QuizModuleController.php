@@ -15,18 +15,11 @@ class QuizModuleController extends Controller
 {
     public function __construct(private readonly CourseModuleService $modules) {}
 
-    public function index(Course $course): View
+    public function index()
     {
-        request()->user()->can('modules.list') || abort(403);
+              
 
-        $modules = $course->modules()
-            ->where('type', CourseModule::TYPE_QUIZ)
-            ->with('lessons')
-            ->orderBy('order')
-            ->latest('id')
-            ->paginate(15);
-
-        return view('backend.pages.course-module.quiz-module.index', compact('course', 'modules'));
+        return view('backend.pages.course-module.quiz-module.index');
     }
 
     public function create(Course $course): View
