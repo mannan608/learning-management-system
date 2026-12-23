@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('training_centers', function (Blueprint $table) {
             $table->id();
 
+            $table->uuid('uuid')->unique();
+
             $table->string('name');
 
             $table->text('address')->nullable();
