@@ -15,7 +15,7 @@ class CourseRepository implements CourseRepositoryInterface
 
     public function getAll()
     {
-        return Course::select('id', 'name')->orderBy('name')->get();
+        return Course::select('id', 'name', 'status')->orderBy('name')->get();
     }
 
     public function paginate(int $perPage = 15)

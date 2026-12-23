@@ -54,7 +54,7 @@ class CourseController extends Controller
             ->with('success', 'Course created successfully.');
     }
 
-    public function show(Request $request, string $role, Course $course): View
+    public function show(string $role,Request $request, Course $course): View
     {
         $request->user()->can('course.view') || abort(403);
 

@@ -14,24 +14,16 @@ class CourseModuleController extends Controller
 
     public function index(Request $request): View
     {
-       abort_unless($request->user()?->can('module.list'), 403);       
+        abort_unless($request->user()?->can('module.list'), 403);
 
-        return view('backend.pages.course-module.index', [
-            'courses' => $courses
-        ]);
+        $courses = $this->courses->getAll();
+
+        $selectedCourse = $request->filled('course_id')
+            ? $this->courses->findById((int) $request->input('course_id'))
+            : null;
+
+        return view('backend.pages.course-module.index', compact('courses', 'selectedCourse'));
     }
-
-    // public function index(Request $request): View
-    // {
-    //     $request->user()->can('module.list') || abort(403);
-
-
-
-    //     return view('backend.pages.course-module.index',[
-    //         'courses' => $courses,
-    //         'title' => 'Courses',
-    //     ]);
-    // }
 
   
 }

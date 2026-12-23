@@ -1,18 +1,6 @@
 @extends('backend.layouts.app')
 
 @section('content')
-@php
-    $courses = collect([
-        (object) ['id' => 1, 'name' => 'Full-Stack Laravel Development', 'status' => 'active', 'content_count' => 8, 'quiz_count' => 3],
-        (object) ['id' => 2, 'name' => 'UI/UX Design Fundamentals', 'status' => 'active', 'content_count' => 5, 'quiz_count' => 2],
-        (object) ['id' => 3, 'name' => 'JavaScript Essentials', 'status' => 'inactive', 'content_count' => 4, 'quiz_count' => 1],
-    ]);
-
-    $selectedCourseId = request('course_id', 1); // Defaults to course 1 so both states are easy to preview
-    $selectedCourse = $courses->firstWhere('id', (int) $selectedCourseId);
-    $contentCount = $selectedCourse->content_count ?? 0;
-    $quizCount = $selectedCourse->quiz_count ?? 0;
-@endphp
 
 <div class="mx-auto max-w-5xl space-y-8">
     <div>
@@ -63,9 +51,7 @@
                         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
                             Create learning modules with multiple lessons, reading content and video links.
                         </p>
-                        <p class="mt-3 text-xs font-medium text-brand-600 dark:text-brand-400">
-                            {{ $contentCount }} {{ \Illuminate\Support\Str::plural('module', $contentCount) }}
-                        </p>
+                        
                     </div>
                     <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand-600 group-hover:gap-3 dark:text-brand-400">
                         Manage Content Modules
@@ -83,9 +69,7 @@
                         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
                             Create assessment modules with multiple quiz lessons, passing scores and attempt limits.
                         </p>
-                        <p class="mt-3 text-xs font-medium text-secondary-700 dark:text-secondary-400">
-                            {{ $quizCount }} {{ \Illuminate\Support\Str::plural('module', $quizCount) }}
-                        </p>
+                     
                     </div>
                     <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-secondary-700 group-hover:gap-3 dark:text-secondary-400">
                         Manage Quiz Modules
