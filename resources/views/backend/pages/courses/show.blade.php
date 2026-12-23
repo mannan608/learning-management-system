@@ -354,7 +354,7 @@
                         <h2 class="text-base font-bold text-slate-900">Student Tier Permissions</h2>
                         <p class="text-xs text-slate-500">Access rules for Silver, Gold, and Premium enrollments</p>
                     </div>
-                    <a href="{{ role_route('role.courses.permissions.create', ['course' => $course->id]) }}"
+                    <a href=""
                         class="inline-flex items-center rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-700">
                         + Create Permission
                     </a>

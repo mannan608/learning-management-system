@@ -113,4 +113,32 @@ class CourseModule extends Model
     {
         return $this->type === self::TYPE_QUIZ;
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Selectable Module Types
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Metadata for every selectable module type, keyed by the type value.
+     * Add a new constant + entry here to support another module type.
+     */
+    public static function types(): array
+    {
+        return [
+            self::TYPE_CONTENT => [
+                'label' => 'Content Module',
+                'icon' => 'lucide:book-open',
+                'description' => 'Create learning modules with multiple lessons, reading content and video links.',
+                'route' => 'role.courses.contents.index',
+            ],
+            self::TYPE_QUIZ => [
+                'label' => 'Quiz Module',
+                'icon' => 'lucide:clipboard-check',
+                'description' => 'Create assessment modules with multiple quiz lessons, passing scores and attempt limits.',
+                'route' => 'role.courses.quizzes.index',
+            ],
+        ];
+    }
 }

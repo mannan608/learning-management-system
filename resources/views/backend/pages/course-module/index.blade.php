@@ -1,87 +1,171 @@
+
 @extends('backend.layouts.app')
 
 @section('content')
 
-<div class="mx-auto max-w-5xl space-y-8">
+@php
+    $palette = [
+        [
+            'icon' => 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',
+            'accent' => 'text-brand-600 dark:text-brand-400',
+            'focus' => 'peer-checked:border-brand-500 peer-checked:ring-brand-500/30',
+        ],
+        [
+            'icon' => 'bg-secondary-50 text-secondary-700 dark:bg-secondary-500/15 dark:text-secondary-400',
+            'accent' => 'text-secondary-700 dark:text-secondary-400',
+            'focus' => 'peer-checked:border-secondary-500 peer-checked:ring-secondary-500/30',
+        ],
+    ];
+@endphp
+
+<form method="POST"
+      action="{{ url()->current() }}"
+      class="mx-auto max-w-5xl space-y-8">
+
+    @csrf
+
+    {{-- Header --}}
     <div>
-        <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Course Modules</h1>
+        <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">
+            Course Modules
+        </h1>
+
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Select a course to manage its Content Modules and Quiz Modules.
+            Select a course and module type to continue.
         </p>
     </div>
 
     {{-- Step 1: Select Course --}}
-    <form method="GET" action="{{ url()->current() }}"
-        class="flex flex-wrap items-end gap-4 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-        <div class="min-w-64 flex-1">
-            <label for="course_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Select Course
-            </label>
-            <select id="course_id" name="course_id"
-                class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white">
-                <option value="">— Choose a course —</option>
-                @foreach ($courses as $course)
-                    <option value="{{ $course->id }}" @selected($selectedCourse?->id === $course->id)>
-                        {{ $course->name }} {{ $course->status === 'inactive' ? '(Inactive)' : '' }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <button type="submit"
-            class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
-            Continue
-        </button>
-    </form>
+    <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
 
-    @if ($selectedCourse)
-        {{-- Step 2: Choose Module Type --}}
-        <div>
-            <p class="mb-4 text-sm font-medium text-gray-600 dark:text-gray-400">
-                Modules for <span class="font-semibold text-gray-900 dark:text-white">{{ $selectedCourse->name }}</span>
+        <label for="course_id"
+               class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Select Course <span class="text-red-500">*</span>
+        </label>
+
+        <div class="flex flex-wrap items-start gap-4">
+
+            <div class="min-w-64 flex-1">
+
+                <select
+                    id="course_id"
+                    name="course_id"
+                    class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                >
+                    <option value="">— Choose a course —</option>
+
+                    @foreach ($courses as $course)
+                        <option
+                            value="{{ $course->id }}"
+                            @selected(old('course_id', $selectedCourse?->id) == $course->id)
+                        >
+                            {{ $course->name }}
+                            {{ $course->status === 'inactive' ? '(Inactive)' : '' }}
+                        </option>
+                    @endforeach
+
+                </select>
+
+                @error('course_id')
+                    <p class="mt-2 text-sm text-red-500">
+                        {{ $message }}
+                    </p>
+                @enderror
+
+            </div>
+
+        </div>
+    </div>
+
+    {{-- Step 2: Choose Module Type (Always Visible) --}}
+    <div>
+
+        <div class="mb-4">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                Select Module Type
+            </h2>
+
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Choose what you want to manage.
             </p>
 
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <a href="#"
-                    class="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 transition hover:border-brand-500 hover:shadow-theme-md dark:border-gray-800 dark:bg-gray-900">
-                    <div>
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                            <iconify-icon icon="lucide:book-open" class="text-2xl"></iconify-icon>
-                        </div>
-                        <h2 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">Content Module</h2>
-                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                            Create learning modules with multiple lessons, reading content and video links.
-                        </p>
-                        
-                    </div>
-                    <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand-600 group-hover:gap-3 dark:text-brand-400">
-                        Manage Content Modules
-                        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
-                    </span>
-                </a>
+            @error('module_type')
+                <p class="mt-2 text-sm text-red-500">
+                    {{ $message }}
+                </p>
+            @enderror
+        </div>
 
-                <a href="#"
-                    class="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 transition hover:border-secondary-500 hover:shadow-theme-md dark:border-gray-800 dark:bg-gray-900">
-                    <div>
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary-50 text-secondary-700 dark:bg-secondary-500/15 dark:text-secondary-400">
-                            <iconify-icon icon="lucide:clipboard-check" class="text-2xl"></iconify-icon>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+            @foreach ($moduleTypes as $value => $type)
+
+                @php
+                    $style = $palette[$loop->index % count($palette)];
+                @endphp
+
+                <label class="cursor-pointer">
+
+                    <input
+                        type="radio"
+                        name="module_type"
+                        value="{{ $value }}"
+                        class="peer sr-only"
+                        @checked(old('module_type') === $value)
+                    >
+
+                    <div class="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 ring-1 ring-transparent transition hover:border-gray-300 peer-checked:shadow-theme-md dark:border-gray-800 dark:bg-gray-900 {{ $style['focus'] }}">
+
+                        <div>
+
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl {{ $style['icon'] }}">
+                                <iconify-icon
+                                    icon="{{ $type['icon'] }}"
+                                    class="text-2xl">
+                                </iconify-icon>
+                            </div>
+
+                            <h3 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
+                                {{ $type['label'] }}
+                            </h3>
+
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                {{ $type['description'] }}
+                            </p>
+
                         </div>
-                        <h2 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">Quiz Module</h2>
-                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                            Create assessment modules with multiple quiz lessons, passing scores and attempt limits.
-                        </p>
-                     
+
+                        <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium {{ $style['accent'] }}">
+
+                            Manage {{ \Illuminate\Support\Str::plural($type['label']) }}
+
+                            <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+                        </span>
+
                     </div>
-                    <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-secondary-700 group-hover:gap-3 dark:text-secondary-400">
-                        Manage Quiz Modules
-                        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
-                    </span>
-                </a>
-            </div>
+
+                </label>
+
+            @endforeach
+
         </div>
-    @else
-        <div class="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900">
-            Choose a course above to continue.
-        </div>
-    @endif
-</div>
+    </div>
+
+    {{-- Continue Button --}}
+    <div class="flex justify-end border-t border-gray-200 pt-6 dark:border-gray-800">
+
+        <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
+        >
+            Continue
+
+            <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+        </button>
+
+    </div>
+
+</form>
+
 @endsection

@@ -60,8 +60,12 @@ Route::prefix('{role}')
         Route::resource('course-categories', CourseCategoryController::class);
 
         //Course Module (must be registered before the courses resource
-        // so it is not captured by the courses/{course} route)
-        Route::get('courses/module', [CourseModuleController::class, 'index'])->name('modules.index');
+
+        Route::match(['GET', 'POST'], '/course-modules', [
+            CourseModuleController::class,
+            'index'
+        ])->name('modules.index');
+
 
         // Courses & Slots
         Route::resource('courses', CourseController::class);
