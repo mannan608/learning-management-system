@@ -3,7 +3,7 @@
 namespace App\Models\Enrollment;
 
 use App\Models\Course\Course;
-use App\Models\User;
+use App\Models\Student;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class EnrollCourse extends Pivot
@@ -24,7 +24,7 @@ class EnrollCourse extends Pivot
      */
     public function student()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     /**

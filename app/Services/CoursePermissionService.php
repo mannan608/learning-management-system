@@ -2,13 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\Assignment;
-use App\Models\Course;
-use App\Models\CourseResources\CoursePermissionRole;
-use App\Models\CourseResources\CourseSection;
-use App\Models\CourseResources\CourseSectionRow;
-use App\Models\CourseContentCategory;
-use App\Models\LMS\Enrollment;
+use App\Models\Assignment\Assignment;
+use App\Models\Course\Course;
+use App\Models\Course\CourseModule;
+use App\Models\Course\CourseModuleLesson;
+use App\Models\Course\CoursePermissionRole;
+use App\Models\Enrollment\Enrollment;
 use App\Models\Student;
 use Illuminate\Support\Collection;
 
@@ -17,131 +16,79 @@ class CoursePermissionService
     public function getEnrollmentForCourse(Student $student, Course $course): ?Enrollment
     {
         return $student->enrollments()
-            ->whereHas('slot', function ($query) use ($course) {
-                $query->where('course_id', $course->id);
-            })
-            ->with('permissionRole.permissions')
+            ->whereHas('courseSlot', fn ($query) => $query->where('course_id', $course->id))
+            ->with('coursePermissionRole.permissions')
+            ->whereIn('status', ['pending', 'approved', 'confirmed'])
             ->latest('created_at')
             ->first();
     }
 
     public function getRoleForStudentCourse(Student $student, Course $course): ?CoursePermissionRole
     {
-        return $this->getEnrollmentForCourse($student, $course)?->permissionRole;
+        return $this->getEnrollmentForCourse($student, $course)?->coursePermissionRole;
     }
 
     public function canAccessCourse(Student $student, Course $course): bool
     {
-        return (bool) $this->getRoleForStudentCourse($student, $course);
+        return $this->getRoleForStudentCourse($student, $course) instanceof CoursePermissionRole;
     }
 
-    public function canAccessCategory(Student $student, CourseContentCategory $category): bool
+    public function canAccessModule(Student $student, CourseModule $module): bool
     {
-        $role = $this->getRoleForStudentCourse($student, $category->course);
+        $role = $this->getRoleForStudentCourse($student, $module->course);
 
-        return $role ? $this->canAccessCategoryWithRole($role, $category) : false;
+        return $role && $this->canAccessModuleWithRole($role, $module);
     }
 
-    public function canAccessSection(Student $student, CourseSection $section): bool
+    public function canAccessLesson(Student $student, CourseModuleLesson $lesson): bool
     {
-        $section->loadMissing('category.course');
-        $role = $this->getRoleForStudentCourse($student, $section->category->course);
+        $role = $this->getRoleForStudentCourse($student, $lesson->module->course);
 
-        return $role ? $this->canAccessSectionWithRole($role, $section) : false;
+        return $role && $this->canAccessLessonWithRole($role, $lesson);
     }
 
-    public function canAccessRow(Student $student, CourseSectionRow $row): bool
+    public function canAccessAssignment(Student $student, Assignment $assignment): bool
     {
-        $row->loadMissing('section.category.course');
-        $role = $this->getRoleForStudentCourse($student, $row->section->category->course);
+        $role = $this->getRoleForStudentCourse($student, $assignment->course);
 
-        return $role ? $this->canAccessRowWithRole($role, $row) : false;
+        return $role && $this->canAccessAssignmentWithRole($role, $assignment);
     }
 
-    public function canDownloadRow(Student $student, CourseSectionRow $row): bool
-    {
-        return $row->is_downloadable && $this->canAccessRow($student, $row);
-    }
-
-    public function canSubmitRow(Student $student, CourseSectionRow $row): bool
-    {
-        return $row->is_document_submission && $this->canAccessRow($student, $row);
-    }
-
-    public function canAccessCategoryWithRole(CoursePermissionRole $role, CourseContentCategory $category): bool
+    public function canAccessModuleWithRole(CoursePermissionRole $role, CourseModule $module): bool
     {
         if ($role->isFullAccess()) {
             return true;
         }
 
-        $allowedCategories = $this->rolePermissionIds($role, CourseContentCategory::class);
-        $allowedSections = $this->rolePermissionIds($role, CourseSection::class);
-        $allowedRows = $this->rolePermissionIds($role, CourseSectionRow::class);
-
-        if (in_array($category->id, $allowedCategories, true)) {
+        if (in_array($module->id, $this->permissionIdsFor($role, CourseModule::class), true)) {
             return true;
         }
 
-        $category->loadMissing('sections.rows');
-
-        return $category->sections->contains(function (CourseSection $section) use ($allowedSections, $allowedRows) {
-            if (in_array($section->id, $allowedSections, true)) {
-                return true;
-            }
-
-            return $section->rows->contains(fn(CourseSectionRow $row) => in_array($row->id, $allowedRows, true));
-        });
+        return $module->lessons()->pluck('id')
+            ->intersect($this->permissionIdsFor($role, CourseModuleLesson::class))
+            ->isNotEmpty();
     }
 
-    public function canAccessSectionWithRole(CoursePermissionRole $role, CourseSection $section): bool
+    public function canAccessLessonWithRole(CoursePermissionRole $role, CourseModuleLesson $lesson): bool
     {
         if ($role->isFullAccess()) {
             return true;
         }
 
-        $allowedCategories = $this->rolePermissionIds($role, CourseContentCategory::class);
-        $allowedSections = $this->rolePermissionIds($role, CourseSection::class);
-        $allowedRows = $this->rolePermissionIds($role, CourseSectionRow::class);
-
-        $section->loadMissing('category');
-
-        if (in_array($section->category?->id, $allowedCategories, true)) {
-            return true;
-        }
-
-        if (in_array($section->id, $allowedSections, true)) {
-            return true;
-        }
-
-        $section->loadMissing('rows');
-
-        return $section->rows->contains(fn(CourseSectionRow $row) => in_array($row->id, $allowedRows, true));
+        return in_array($lesson->id, $this->permissionIdsFor($role, CourseModuleLesson::class), true)
+            || in_array($lesson->module_id, $this->permissionIdsFor($role, CourseModule::class), true);
     }
 
-    public function canAccessRowWithRole(CoursePermissionRole $role, CourseSectionRow $row): bool
+    public function canAccessAssignmentWithRole(CoursePermissionRole $role, Assignment $assignment): bool
     {
         if ($role->isFullAccess()) {
             return true;
         }
 
-        $allowedCategories = $this->rolePermissionIds($role, CourseContentCategory::class);
-        $allowedSections = $this->rolePermissionIds($role, CourseSection::class);
-        $allowedRows = $this->rolePermissionIds($role, CourseSectionRow::class);
-
-        $row->loadMissing('section.category');
-
-        if (in_array($row->id, $allowedRows, true)) {
-            return true;
-        }
-
-        if (in_array($row->section?->id, $allowedSections, true)) {
-            return true;
-        }
-
-        return in_array($row->section?->category?->id, $allowedCategories, true);
+        return in_array($assignment->id, $this->permissionIdsFor($role, Assignment::class), true);
     }
 
-    public function filterCourseContentForStudent(Course $course, Student $student): Collection
+    public function filterModulesForStudent(Course $course, Student $student): Collection
     {
         $role = $this->getRoleForStudentCourse($student, $course);
 
@@ -149,94 +96,44 @@ class CoursePermissionService
             return collect();
         }
 
-        $course->loadMissing('coursecontentcategories.sections.rows');
+        $modules = $course->modules()->with('lessons')->orderBy('order')->get();
 
         if ($role->isFullAccess()) {
-            return $course->coursecontentcategories->values();
+            return $modules;
         }
 
-        $allowedCategories = $this->rolePermissionIds($role, CourseContentCategory::class);
-        $allowedSections = $this->rolePermissionIds($role, CourseSection::class);
-        $allowedRows = $this->rolePermissionIds($role, CourseSectionRow::class);
+        $allowedModules = $this->permissionIdsFor($role, CourseModule::class);
+        $allowedLessons = $this->permissionIdsFor($role, CourseModuleLesson::class);
 
-        return $course->coursecontentcategories
-            ->map(function (CourseContentCategory $category) use ($allowedCategories, $allowedSections, $allowedRows) {
-                $category->setRelation(
-                    'sections',
-                    $category->sections
-                        ->map(function (CourseSection $section) use ($allowedCategories, $allowedSections, $allowedRows, $category) {
-                            $sectionRows = $section->rows;
+        return $modules->map(function (CourseModule $module) use ($allowedModules, $allowedLessons) {
+            if (in_array($module->id, $allowedModules, true)) {
+                return $module;
+            }
 
-                            $visibleRows = $sectionRows->filter(function (CourseSectionRow $row) use ($allowedCategories, $allowedSections, $allowedRows, $category, $section) {
-                                return in_array($category->id, $allowedCategories, true)
-                                    || in_array($section->id, $allowedSections, true)
-                                    || in_array($row->id, $allowedRows, true);
-                            })->values();
+            $module->setRelation(
+                'lessons',
+                $module->lessons->filter(
+                    fn (CourseModuleLesson $lesson) => in_array($lesson->id, $allowedLessons, true)
+                )->values()
+            );
 
-                            $section->setRelation('rows', $visibleRows);
-
-                            return $section;
-                        })
-                        ->filter(function (CourseSection $section) use ($allowedCategories, $allowedSections, $allowedRows) {
-                            return in_array($section->category->id, $allowedCategories, true)
-                                || in_array($section->id, $allowedSections, true)
-                                || $section->rows->isNotEmpty();
-                        })
-                        ->values()
-                );
-
-                return $category;
-            })
-            ->filter(function (CourseContentCategory $category) use ($allowedCategories) {
-                return in_array($category->id, $allowedCategories, true)
-                    || $category->sections->isNotEmpty();
-            })
-            ->values();
+            return $module;
+        })->filter(fn (CourseModule $module) => $module->lessons->isNotEmpty())->values();
     }
 
-    // assignments section
-    public function canAccessAssignment(Student $student, Assignment $assignment): bool
+    public function filterAssignmentsForStudent(Collection $assignments, Student $student): Collection
     {
-        $role = $this->getRoleForStudentCourse($student, $assignment->course);
-
-        return $role
-            ? $this->canAccessAssignmentWithRole($role, $assignment)
-            : false;
+        return $assignments->filter(
+            fn (Assignment $assignment) => $this->canAccessAssignment($student, $assignment)
+        )->values();
     }
 
-    public function canAccessAssignmentWithRole(
-        CoursePermissionRole $role,
-        Assignment $assignment
-    ): bool {
-        if ($role->isFullAccess()) {
-            return true;
-        }
-
-        $allowedAssignments = $this->rolePermissionIds(
-            $role,
-            Assignment::class
-        );
-
-        return in_array($assignment->id, $allowedAssignments, true);
-    }
-
-    public function filterAssignmentsForStudent(
-        Collection $assignments,
-        Student $student
-    ): Collection {
-        return $assignments->filter(function (Assignment $assignment) use ($student) {
-            return $this->canAccessAssignment($student, $assignment);
-        })->values();
-    }
-
-    // assignments section
-
-    public function rolePermissionIds(CoursePermissionRole $role, string $modelClass): array
+    public function permissionIdsFor(CoursePermissionRole $role, string $modelClass): array
     {
         return $role->permissions()
             ->where('permissionable_type', $modelClass)
             ->pluck('permissionable_id')
-            ->map(fn($id) => (int) $id)
+            ->map(fn ($id) => (int) $id)
             ->all();
     }
 }

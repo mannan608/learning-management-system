@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 
-use App\Models\Assignment;
-use App\Models\AssignmentSubmission;
-use App\Models\Course;
+use App\Models\Assignment\Assignment;
+use App\Models\Assignment\AssignmentStudent;
+use App\Models\Assignment\AssignmentSubmission;
+use App\Models\Course\Course;
 use App\Services\CoursePermissionService;
 use App\Traits\HandlesFiles;
 use Illuminate\Http\RedirectResponse;
@@ -159,7 +160,8 @@ public function show(Course $course, Assignment $assignment): View
 $file = $this->replaceFile(
     $request->file('file'),
     $submission?->file,
-    'assignment-submissions'
+    'assignment-submissions/' . $student->id,
+    'local'
 );
 
 if ($submission) {
@@ -209,11 +211,8 @@ if ($submission) {
         Assignment $assignment
     ): void {
         $isEnrolled = $student->enrollments()
-            ->whereHas('slot', function ($query) use ($assignment) {
-                $query->where(
-                    'course_id',
-                    $assignment->course_id
-                );
+            ->whereHas('courseSlot', function ($query) use ($assignment) {
+                $query->where('course_id', $assignment->course_id);
             })
             ->exists();
 

@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\Course;
-use App\Models\LMS\CourseSlot;
-use App\Models\LMS\Enrollment;
-use App\Models\Payment;
+use App\Models\Course\Course;
+use App\Models\Course\CourseSlot;
+use App\Models\Enrollment\Enrollment;
+use App\Models\Enrollment\EnrollmentBatch;
+use App\Models\Invoice\Receipt;
+use App\Models\Payment\Payment;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -18,62 +20,104 @@ class CourseEnrollmentCheckoutService
     public function checkout(array $data, ?User $existingUser = null): Enrollment
     {
         return DB::transaction(function () use ($data, $existingUser): Enrollment {
+            $quantity = max(1, (int) ($data['seats'] ?? 1));
+
             $course = Course::query()->findOrFail($data['course_id']);
 
             $slot = CourseSlot::query()
-                ->with('course')
-                ->findOrFail($data['slot_id']);
+                ->whereKey($data['slot_id'])
+                ->where('course_id', $course->id)
+                ->firstOrFail();
 
-            abort_unless($slot->course_id === $course->id, 404);
+            abort_unless($course->status === 'active' && (bool) $course->is_enrollment_open, 422, 'Course enrollment is closed.');
+            abort_unless($slot->status === 'active', 422, 'This slot is not active.');
+
+            $now = now();
+            abort_if($slot->booking_open_at && $now->lt($slot->booking_open_at), 422, 'Booking for this slot has not opened yet.');
+            abort_if($slot->booking_close_at && $now->gt($slot->booking_close_at), 422, 'Booking for this slot has closed.');
 
             $user = $this->resolveUser($data, $existingUser);
+            $student = Student::firstOrCreate(['user_id' => $user->id]);
 
-            $user->update([
-                'name' => trim($data['first_name'] . ' ' . $data['last_name']),
-                'phone' => $data['phone'],
+            if (! $student->date_of_birth && ! empty($data['date_of_birth'])) {
+                $student->date_of_birth = $data['date_of_birth'];
+            }
+            if (! $student->usi && ! empty($data['usi'])) {
+                $student->usi = $data['usi'];
+            }
+            if ($student->isDirty()) {
+                $student->save();
+            }
+
+            $alreadyEnrolled = $student->enrollments()
+                ->where('course_slot_id', $slot->id)
+                ->whereIn('status', ['pending', 'approved', 'confirmed'])
+                ->exists();
+
+            abort_if($alreadyEnrolled, 409, 'You are already enrolled in this slot.');
+
+            $reserved = CourseSlot::query()
+                ->whereKey($slot->id)
+                ->where('status', 'active')
+                ->where('available_seats', '>=', $quantity)
+                ->decrement('available_seats', $quantity);
+
+            abort_unless($reserved === 1, 409, 'Not enough seats available in this slot.');
+
+            $unitPrice = (float) $slot->price;
+            $lineTotal = round($unitPrice * $quantity, 2);
+
+            $batch = EnrollmentBatch::create([
+                'reference' => $this->generateReference('ENR'),
+                'student_id' => $student->id,
+                'total_amount' => $lineTotal,
+                'payment_status' => 'pending',
+                'status' => 'confirmed',
+                'payment_method' => $data['payment_method'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
-            $student = Student::firstOrCreate([
-                'user_id' => $user->id,
+            $enrollment = Enrollment::create([
+                'enrollment_batch_id' => $batch->id,
+                'student_id' => $student->id,
+                'course_slot_id' => $slot->id,
+                'seats' => $quantity,
+                'unit_price' => $unitPrice,
+                'line_total' => $lineTotal,
+                'reference' => $this->generateReference('ENRI'),
+                'status' => 'confirmed',
+                'enrolled_at' => $now,
             ]);
 
-            $student->update([
-                'date_of_birth' => $student->date_of_birth ?: $data['date_of_birth'],
-                'usi' => $student->usi ?: $data['usi'],
+            Payment::create([
+                'enrollment_batch_id' => $batch->id,
+                'enrollment_id' => $enrollment->id,
+                'student_id' => $student->id,
+                'amount' => $lineTotal,
+                'currency' => 'AUD',
+                'payment_method' => $data['payment_method'] ?? null,
+                'status' => 'pending',
             ]);
 
-            $enrollment = Enrollment::firstOrCreate(
-                [
-                    'student_id' => $student->id,
-                    'course_slot_id' => $slot->id,
-                ],
-                [
-                    'status' => 'pending',
-                    'enrolled_at' => now(),
-                ]
-            );
+            Receipt::create([
+                'receipt_number' => $this->generateReference('RCP'),
+                'student_id' => $student->id,
+                'enrollment_batch_id' => $batch->id,
+                'enrollment_id' => $enrollment->id,
+                'amount' => $lineTotal,
+                'payment_status' => 'pending',
+                'issued_at' => $now,
+            ]);
 
-            Payment::updateOrCreate(
-                [
-                    'enrollment_id' => $enrollment->id,
-                ],
-                [
-                    'student_id' => $student->id,
-                    'transaction_id' => strtoupper(Str::random(12)),
-                    'amount' => $slot->price
-                        ?? data_get($slot, 'course.sale_price')
-                        ?? data_get($slot, 'course.price')
-                        ?? 0,
-                    'payment_method' => $data['payment_method'],
-                    'status' => 'paid',
-                ]
-            );
+            $student->courses()->syncWithoutDetaching([$course->id]);
 
             return $enrollment->load([
                 'student.user',
-                'slot.course',
-                'slot.trainingCenter',
-                'latestPayment',
+                'courseSlot.course',
+                'courseSlot.trainingCenter',
+                'enrollmentBatch',
+                'payments',
+                'receipt',
             ]);
         });
     }
@@ -84,29 +128,39 @@ class CourseEnrollmentCheckoutService
             return $existingUser;
         }
 
-        $user = User::query()
-            ->where('email', $data['email'])
-            ->first();
-
-        if ($user) {
-            return $user;
+        $existing = User::query()->where('email', $data['email'])->first();
+        if ($existing) {
+            return $existing;
         }
 
-        $studentRole = Role::query()
-            ->where('name', 'student')
-            ->firstOrFail();
+        $guard = config('rbac.default_guard', 'web');
+        $studentRole = Role::firstOrCreate([
+            'name' => 'student',
+            'guard_name' => $guard,
+        ]);
 
         $user = User::create([
             'name' => trim($data['first_name'] . ' ' . $data['last_name']),
             'email' => $data['email'],
-            'phone' => $data['phone'],
+            'phone' => $data['phone'] ?? null,
             'status' => 'active',
             'primary_role_id' => $studentRole->id,
-            'password' => Hash::make('12345678'),
+            'password' => Hash::make(Str::random(32)),
         ]);
 
         $user->assignRole($studentRole);
 
         return $user;
+    }
+
+    private function generateReference(string $prefix): string
+    {
+        do {
+            $reference = $prefix . '-' . strtoupper(Str::random(10));
+        } while (DB::table('enrollment_batches')->where('reference', $reference)->exists()
+            || DB::table('enrollments')->where('reference', $reference)->exists()
+            || DB::table('receipts')->where('receipt_number', $reference)->exists());
+
+        return $reference;
     }
 }

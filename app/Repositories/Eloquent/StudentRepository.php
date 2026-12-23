@@ -2,8 +2,8 @@
 
 namespace App\Repositories\Eloquent;
 
-use App\Models\LMS\CourseSlot;
-use App\Models\LMS\Enrollment;
+use App\Models\Course\CourseSlot;
+use App\Models\Enrollment\Enrollment;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\CourseEnrollmentCheckoutService;
@@ -34,7 +34,7 @@ class StudentRepository implements StudentRepositoryInterface
     {
         return User::query()
             ->with('roles:id,name', 'primaryRole:id,name', 'student.courses:id,name')
-            ->where('primary_role_id', '=', 4)
+            ->whereHas('roles', fn ($query) => $query->where('name', 'student'))
             ->latest()
             ->get();
     }
@@ -114,11 +114,9 @@ class StudentRepository implements StudentRepositoryInterface
             } else {
                 $paymentData['enrollment_id'] = $enrollment->id;
                 $paymentData['transaction_id'] = null;
-                $paymentData['amount'] = $slot->price
-                    ?? data_get($slot, 'course.sale_price')
-                    ?? data_get($slot, 'course.price')
-                    ?? 0;
-                $paymentData['status'] = 'paid';
+                $paymentData['amount'] = $slot->price ?? 0;
+                $paymentData['currency'] = 'AUD';
+                $paymentData['status'] = 'pending';
 
                 $enrollment->payments()->create($paymentData);
             }

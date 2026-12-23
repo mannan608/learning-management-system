@@ -4,10 +4,15 @@ namespace App\Models\Enrollment;
 
 use App\Models\Course\CoursePermissionRole;
 use App\Models\Course\CourseSlot;
+use App\Models\Invoice\Receipt;
+use App\Models\Payment\Payment;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
@@ -22,11 +27,18 @@ class Enrollment extends Model
         'course_slot_id',
         'course_permission_role_id',
         'approved_by',
+        'seats',
+        'unit_price',
+        'line_total',
+        'reference',
         'status',
         'enrolled_at',
     ];
 
     protected $casts = [
+        'seats' => 'integer',
+        'unit_price' => 'decimal:2',
+        'line_total' => 'decimal:2',
         'enrolled_at' => 'datetime',
     ];
 
@@ -39,11 +51,11 @@ class Enrollment extends Model
     }
 
     /**
-     * Get the enrolled student.
+     * Get the enrolled student (students.id).
      */
     public function student(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     /**
@@ -52,6 +64,31 @@ class Enrollment extends Model
     public function courseSlot(): BelongsTo
     {
         return $this->belongsTo(CourseSlot::class);
+    }
+
+    public function slot(): BelongsTo
+    {
+        return $this->courseSlot();
+    }
+
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function receipt(): HasOne
+    {
+        return $this->hasOne(Receipt::class);
     }
 
     /**

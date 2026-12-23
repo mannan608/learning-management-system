@@ -2,7 +2,7 @@
 
 namespace App\View\Components\Form;
 
-use App\Models\Course;
+use App\Models\Course\Course;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;

@@ -4,9 +4,10 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Models\LMS\SlotTeacher;
-use App\Models\QuizModels\Quiz;
-use App\Models\QuizModels\QuizAttempt;
+use App\Models\Course\Course;
+use App\Models\Course\Document;
+use App\Models\Quiz\Quiz;
+use App\Models\Quiz\QuizAttempt;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -94,27 +95,37 @@ class User extends Authenticatable
     {
         return $this->hasMany(SlotTeacher::class, 'user_id');
     }
+
+    public function courseTrainers()
+    {
+        return $this->hasMany(CourseTrainer::class, 'user_id');
+    }
+
+    public function teachingCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_trainers', 'user_id', 'course_id')->withTimestamps();
+    }
+
     public function documents()
-{
-    return $this->morphMany(Document::class, 'documentable');
-}
+    {
+        return $this->morphMany(Document::class, 'documentable');
+    }
 
-public function quizzesCreated()
-{
-    return $this->hasMany(Quiz::class, 'user_id');
-}
+    public function quizzesCreated()
+    {
+        return $this->hasMany(Quiz::class, 'user_id');
+    }
 
-public function quizAttempts()
-{
-    return $this->hasMany(QuizAttempt::class);
-}
+    public function quizAttempts()
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
 
-public function hasCompletedQuiz(Quiz $quiz): bool
-{
-    return $this->quizAttempts()
-        ->where('quiz_id', $quiz->id)
-        ->where('status', 'completed')
-        ->exists();
-}
-
+    public function hasCompletedQuiz(Quiz $quiz): bool
+    {
+        return $this->quizAttempts()
+            ->where('quiz_id', $quiz->id)
+            ->where('status', 'completed')
+            ->exists();
+    }
 }

@@ -68,6 +68,11 @@ class Assignment extends Model
         return $this->hasMany(AssignmentSubmission::class);
     }
 
+    public function assignmentStudents(): HasMany
+    {
+        return $this->hasMany(AssignmentStudent::class);
+    }
+
     /**
      * Check if assignment is active.
      */

@@ -32,8 +32,16 @@ class Document extends Model
         'extension',
         'size',
         'document_type',
+        'review_status',
         'notes',
         'uploaded_by',
+        'reviewed_by',
+        'reviewed_at',
+        'review_notes',
+    ];
+
+    protected $casts = [
+        'reviewed_at' => 'datetime',
     ];
 
     public function documentable()

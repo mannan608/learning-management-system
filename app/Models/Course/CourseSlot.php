@@ -4,8 +4,11 @@ namespace App\Models\Course;
 
 
 
+use App\Models\Enrollment\Enrollment;
+use App\Models\SlotTeacher;
 use App\Models\TrainingCenter;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,7 +77,21 @@ class CourseSlot extends Model
 
     public function creator()
     {
-        return $this->belongsTo(User::class,'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function slotTeachers(): HasMany
+    {
+        return $this->hasMany(SlotTeacher::class, 'course_slot_id');
+    }
+
+    public function teachers()
+    {
+        return $this->belongsToMany(User::class, 'slot_teachers', 'course_slot_id', 'user_id')->withTimestamps();
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
 }

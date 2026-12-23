@@ -2,7 +2,9 @@
 
 namespace App\Models\Progress;
 
+use App\Models\Course\CourseModuleLesson;
 use App\Models\Enrollment\Enrollment;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,16 +47,13 @@ class StudentLessonProgress extends Model
      */
     public function student(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
-    /**
-     * Get the associated lesson.
-     */
-    // public function lesson(): BelongsTo
-    // {
-    //     return $this->belongsTo(CourseModuleLesson::class, 'lesson_id');
-    // }
+    public function lesson(): BelongsTo
+    {
+        return $this->belongsTo(CourseModuleLesson::class, 'lesson_id');
+    }
 
     /**
      * Get the associated enrollment.

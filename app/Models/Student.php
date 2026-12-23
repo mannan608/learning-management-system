@@ -3,8 +3,13 @@
 namespace App\Models;
 
 use App\Models\Assignment\AssignmentSubmission;
+use App\Models\Certificate\Certificate;
 use App\Models\Course\Course;
 use App\Models\Course\Document;
+use App\Models\Enrollment\Enrollment;
+use App\Models\Enrollment\EnrollmentBatch;
+use App\Models\Invoice\Receipt;
+use App\Models\Payment\Payment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -95,9 +100,33 @@ class Student extends Model
             Course::class,
             'enroll_course',
             'student_id',
-            'course_id',
-
+            'course_id'
         );
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function enrollmentBatches(): HasMany
+    {
+        return $this->hasMany(EnrollmentBatch::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
     }
 
     public function assignmentSubmissions(): HasMany

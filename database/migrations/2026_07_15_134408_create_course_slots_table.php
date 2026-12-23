@@ -15,8 +15,6 @@ return new class extends Migration
 
             $table->id();
 
-            $table->uuid()->unique();
-
             $table->foreignId('course_id')
                 ->constrained()
                 ->cascadeOnDelete();

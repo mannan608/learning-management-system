@@ -15,7 +15,6 @@ class AssignmentSubmission extends Model
     protected $fillable = [
         'assignment_id',
         'student_id',
-        'course_section_row_id',
         'attempt_number',
         'file',
         'comment',
@@ -52,10 +51,10 @@ class AssignmentSubmission extends Model
         return $this->belongsTo(Student::class);
     }
 
-    // public function courseSectionRow(): BelongsTo
-    // {
-    //     return $this->belongsTo(CourseSectionRow::class);
-    // }
+    public function assignmentReview()
+    {
+        return $this->hasOne(AssignmentReview::class, 'assignment_submission_id');
+    }
 
     public function reviewer(): BelongsTo
     {

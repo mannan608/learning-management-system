@@ -7,11 +7,11 @@ use App\Http\Requests\Course\StoreCourseSlotRequest;
 use App\Http\Requests\Course\UpdateCourseSlotRequest;
 use App\Models\Course\Course;
 use App\Models\Course\CourseSlot;
+use App\Models\SlotTeacher;
 use App\Models\TrainingCenter;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 class CourseSlotController extends Controller
@@ -34,9 +34,9 @@ class CourseSlotController extends Controller
         try {
             $user = $request->user();
 
-            $query = CourseSlot::query()->with(['course', 'trainingCenter', 'users.user']);
+            $query = CourseSlot::query()->with(['course', 'trainingCenter', 'slotTeachers.teacher']);
 
-            if (!in_array($user->primary_role_id, [1, 2])) {
+            if (! $user->hasAnyRole(['admin', 'super-admin'])) {
                 $query->where('created_by', $user->id);
             }
 
@@ -61,7 +61,10 @@ class CourseSlotController extends Controller
         return view('backend.pages.course-slot.create', [
             'courses' => Course::orderBy('name')->get(),
             'trainingCenters' => TrainingCenter::orderBy('name')->get(),
-            'teachers' => User::where('primary_role_id', '!=', 4)->orderBy('name')->get(),
+            'teachers' => User::query()
+                ->whereDoesntHave('roles', fn ($query) => $query->where('name', 'student'))
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 
@@ -77,7 +80,6 @@ class CourseSlotController extends Controller
 
             unset($data['teacher_ids']);
 
-            $data['uuid'] = (string) Str::uuid();
             $data['created_by'] = auth()->id();
             $data['available_seats'] = $data['capacity'];
             $data['status'] = $data['status'] ?? 'active';
@@ -109,7 +111,7 @@ class CourseSlotController extends Controller
     {
         $request->user()->can('course-slot.view') || abort(403);
 
-        $course_slot->load(['course', 'trainingCenter', 'users.user']);
+        $course_slot->load(['course', 'trainingCenter', 'slotTeachers.teacher']);
 
         return view('backend.pages.course-slot.show', [
             'courseSlot' => $course_slot,
@@ -120,7 +122,7 @@ class CourseSlotController extends Controller
     {
         $request->user()->can('course-slot.edit') || abort(403);
 
-        $course_slot->load('users.user');
+        $course_slot->load('slotTeachers.teacher');
 
         return view('backend.pages.course-slot.edit', [
             'slot' => $course_slot,

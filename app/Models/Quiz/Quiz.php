@@ -4,6 +4,7 @@ namespace App\Models\Quiz;
 
 use App\Models\Course\Course;
 use App\Models\Course\CourseModule;
+use App\Models\Course\CourseModuleLesson;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -55,13 +56,10 @@ class Quiz extends Model
         return $this->belongsTo(CourseModule::class);
     }
 
-    /**
-     * Get the associated lesson.
-     */
-    // public function lesson(): BelongsTo
-    // {
-    //     return $this->belongsTo(CourseModuleLesson::class, 'lesson_id');
-    // }
+    public function lesson(): BelongsTo
+    {
+        return $this->belongsTo(CourseModuleLesson::class, 'lesson_id');
+    }
 
     /**
      * Get the user who created the quiz.
@@ -76,7 +74,7 @@ class Quiz extends Model
      */
     public function questions(): HasMany
     {
-        return $this->hasMany(QuizQuestion::class)->orderBy('sort_order');
+        return $this->hasMany(QuizQuestion::class)->orderBy('order');
     }
 
     /**

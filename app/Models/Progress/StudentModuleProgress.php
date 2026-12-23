@@ -4,6 +4,7 @@ namespace App\Models\Progress;
 
 use App\Models\Course\CourseModule;
 use App\Models\Enrollment\Enrollment;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +44,7 @@ class StudentModuleProgress extends Model
      */
     public function student(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     /**

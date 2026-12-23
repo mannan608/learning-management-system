@@ -4,17 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentUpdateRequest;
-use App\Models\Document;
-use App\Models\LMS\Enrollment;
-use App\Models\LMS\CourseSlot;
+use App\Models\Assignment\Assignment;
+use App\Models\Assignment\AssignmentReview;
+use App\Models\Assignment\AssignmentSubmission;
+use App\Models\Course\Course;
+use App\Models\Course\CourseSlot;
+use App\Models\Course\Document;
 use App\Models\Student;
 use App\Traits\HandlesFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Http\Requests\StudentStoreRequest;
-use App\Models\Assignment;
-use App\Models\AssignmentSubmission;
-use App\Models\Course;
 use Illuminate\View\View;
 use App\Repositories\Interfaces\StudentRepositoryInterface;
 
@@ -68,9 +68,8 @@ public function index(Request $request)
             },
         ]);
 
-    // Only Admin & Super Admin can see all students
-    if (! in_array($user->primary_role_id, [1, 2])) {
-        $students->whereHas('enrollments.slot', function ($query) use ($user) {
+    if (! $user->hasAnyRole(['admin', 'super-admin'])) {
+        $students->whereHas('enrollments.courseSlot', function ($query) use ($user) {
             $query->where('created_by', $user->id);
         });
     }
@@ -257,7 +256,7 @@ public function index(Request $request)
         $extension = $file->getClientOriginalExtension();
         $size = $file->getSize();
 
-        $path = $this->uploadFile(
+        $path = $this->uploadPrivateFile(
             $file,
             'documents/students/' . $student->id
         );
@@ -268,9 +267,12 @@ public function index(Request $request)
             'extension'     => $extension,
             'size'          => $size,
             'document_type' => $request->document_type,
+            'review_status' => 'approved',
             'notes'         => $request->notes,
             'course_id'     => $request->course_id,
             'uploaded_by'   => $request->user()->id,
+            'reviewed_by'   => $request->user()->id,
+            'reviewed_at'   => now(),
         ]);
 
         return back()->with(
@@ -284,7 +286,7 @@ public function index(Request $request)
         string $role,
         Student $student,
         Document $document
-    ): \Symfony\Component\HttpFoundation\BinaryFileResponse {
+    ): \Symfony\Component\HttpFoundation\BinaryFileResponse|\Symfony\Component\HttpFoundation\StreamedResponse {
         abort_unless($request->user()->can('student.view'), 403);
 
         // Ensure the document belongs to the student
@@ -294,27 +296,13 @@ public function index(Request $request)
             404
         );
 
-        $filePath = public_path($document->file);
-
-        abort_unless(
-            file_exists($filePath),
-            404,
-            'File not found.'
-        );
-
         $downloadName = $document->name;
 
-        if (!empty($document->extension)) {
+        if (! empty($document->extension)) {
             $downloadName .= '.' . ltrim($document->extension, '.');
         }
 
-        return response()->download(
-            $filePath,
-            $downloadName,
-            [
-                'Content-Type' => mime_content_type($filePath),
-            ]
-        );
+        return $this->privateDownloadResponse($document->file, $downloadName);
     }
 
     public function destroyDocument(
@@ -331,7 +319,7 @@ public function index(Request $request)
             404
         );
 
-        $this->deleteFile($document->file);
+        $this->deleteFile($document->file, 'local');
         $document->delete();
 
         return back()->with(
@@ -409,10 +397,24 @@ public function index(Request $request)
             ],
         ]);
 
+        $passed = (float) $validated['marks'] >= (float) ($assignment->passing_marks ?? 0);
+
         $submission->update([
             'marks' => $validated['marks'],
             'feedback' => $validated['feedback'] ?? null,
+            'passed' => $passed,
             'status' => 'graded',
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ]);
+
+        AssignmentReview::create([
+            'assignment_submission_id' => $submission->id,
+            'reviewer_id' => $request->user()->id,
+            'marks' => $validated['marks'],
+            'feedback' => $validated['feedback'] ?? null,
+            'decision' => $passed ? 'passed' : 'failed',
+            'reviewed_at' => now(),
         ]);
 
         return redirect()

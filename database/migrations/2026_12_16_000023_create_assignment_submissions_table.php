@@ -11,9 +11,8 @@ return new class extends Migration
         Schema::create('assignment_submissions', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('assignment_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('assignment_id')->constrained()->cascadeOnDelete();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('course_section_row_id')->nullable()->constrained('course_section_rows')->nullOnDelete();
 
             $table->unsignedSmallInteger('attempt_number')->default(1);
 
@@ -36,7 +35,6 @@ return new class extends Migration
 
             $table->unique(['assignment_id', 'student_id', 'attempt_number'], 'assignment_submission_attempt_unique');
             $table->index(['student_id', 'status']);
-            $table->index('course_section_row_id');
         });
     }
 

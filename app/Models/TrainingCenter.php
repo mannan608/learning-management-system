@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\LMS\CourseSlot;
+use App\Models\Course\CourseSlot;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
