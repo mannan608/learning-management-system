@@ -60,7 +60,7 @@
                             name="teacher_ids[]"
                             label="Teachers"
                             :options="$teachers"
-                            :selected="old('teacher_ids', $slot->users->pluck('user_id')->toArray())"
+                            :selected="old('teacher_ids', $slot->slotTeachers->pluck('user_id')->toArray())"
                             placeholder="Select teachers..."
                         />
                     </div>

@@ -210,7 +210,23 @@ class RolePermissionSeeder extends Seeder
             'assignment-submission.edit',
             'assignment-submission.delete',
 
+            // Trainer management (Admin)
+            'trainer.list',
+            'trainer.view',
+            'trainer.create',
+            'trainer.edit',
+            'trainer.delete',
+            'trainer.manage',
 
+            // Trainer workspace (scoped to assigned courses/slots in Phase 6)
+            'trainer.dashboard.view',
+            'trainer.slots.view',
+            'trainer.students.view',
+            'trainer.students.documents.view',
+            'trainer.permissions.manage',
+            'trainer.assignments.manage',
+            'trainer.assignments.review',
+            'trainer.progress.view',
         ];
 
         foreach ($permissions as $permission) {
@@ -237,11 +253,25 @@ class RolePermissionSeeder extends Seeder
             'name' => 'student',
             'guard_name' => config('rbac.default_guard', 'web'),
         ]);
+        $trainerRole = Role::firstOrCreate([
+            'name' => 'trainer',
+            'guard_name' => config('rbac.default_guard', 'web'),
+        ]);
 
         $adminRole->syncPermissions($permissions);
         $superAdmin->syncPermissions($permissions);
         $defaultRole->syncPermissions(['dashboard.view']);
         $studentRole->syncPermissions(['']);
+        $trainerRole->syncPermissions([
+            'trainer.dashboard.view',
+            'trainer.slots.view',
+            'trainer.students.view',
+            'trainer.students.documents.view',
+            'trainer.permissions.manage',
+            'trainer.assignments.manage',
+            'trainer.assignments.review',
+            'trainer.progress.view',
+        ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

@@ -107,6 +107,7 @@ class CourseController extends Controller
 
     public function createDocument(Request $request, string $role, Course $course): View
     {
+        $request->user()->can('course.view') || abort(403);
         $course->load('documents');
 
         return view('backend.pages.course-module.documents.document', [
@@ -117,6 +118,8 @@ class CourseController extends Controller
 
     public function storeDocument(Request $request, string $role, Course $course): RedirectResponse
     {
+        $request->user()->can('course.edit') || abort(403);
+
         $request->validate([
             'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
         ]);
@@ -139,12 +142,12 @@ class CourseController extends Controller
         return back()->with('success', 'Course document uploaded successfully.');
     }
 
-    public function destroyDocument(Document $document): RedirectResponse
+    public function destroyDocument(Request $request, string $role, Course $course, Document $document): RedirectResponse
     {
-        if (!empty($document->file)) {
-            $this->deleteFile($document->file);
-        }
+        $request->user()->can('course.edit') || abort(403);
+        abort_unless($document->documentable_type === Course::class && (int) $document->documentable_id === (int) $course->id, 404);
 
+        $this->deleteFile($document->file);
         $document->delete();
 
         return back()->with('success', 'Document deleted successfully.');

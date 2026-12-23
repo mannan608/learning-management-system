@@ -56,6 +56,18 @@ class CourseStoreRequest extends FormRequest
                 'min:0'
             ],
 
+            'sale_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'is_enrollment_open' => [
+                'nullable',
+                'boolean',
+            ],
+
             'duration' => [
                 'nullable',
                 'string',

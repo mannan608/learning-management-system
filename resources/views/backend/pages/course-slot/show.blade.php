@@ -94,13 +94,13 @@
                     <h4 class="mb-4 text-base font-semibold text-gray-800 dark:text-white">Teachers</h4>
 
                     <div class="space-y-3">
-                        @forelse ($courseSlot->users as $teacher)
+                        @forelse ($courseSlot->slotTeachers as $teacher)
                             <div class="rounded-xl border border-gray-200 px-4 py-3 dark:border-gray-800">
                                 <div class="text-sm font-medium text-gray-800 dark:text-gray-200">
-                                    {{ optional($teacher->user)->name }}
+                                    {{ optional($teacher->teacher)->name }}
                                 </div>
                                 <div class="text-xs text-gray-500">
-                                    {{ optional($teacher->user)->email }}
+                                    {{ optional($teacher->teacher)->email }}
                                 </div>
                             </div>
                         @empty

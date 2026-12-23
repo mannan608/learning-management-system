@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubscriberController;
+use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Frontend\ContactController;
 use App\SEO\Controllers\SeoController;
@@ -50,6 +51,7 @@ Route::prefix('{role}')
         Route::resource('events', EventController::class)->middleware('permission:event.manage');
         Route::resource('roles-permissions', RolePermissionController::class);
         Route::resource('users', UserController::class);
+        Route::resource('trainers', TrainerController::class);
         Route::resource('students', StudentController::class);
 
         // Catalog
@@ -66,7 +68,7 @@ Route::prefix('{role}')
         Route::prefix('courses/{course}')->controller(CourseController::class)->group(function () {
             Route::get('documents', 'createDocument')->name('course.documents.index');
             Route::post('documents', 'storeDocument')->name('course-documents.store');
-            Route::delete('documents', 'destroyDocument')->name('course-documents.delete');
+            Route::delete('documents/{document}', 'destroyDocument')->name('course-documents.delete');
         });
 
         // Content Modules (type: content)

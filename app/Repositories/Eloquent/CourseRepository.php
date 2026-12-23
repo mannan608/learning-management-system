@@ -35,6 +35,9 @@ class CourseRepository implements CourseRepositoryInterface
             $data['slug'] = $this->generateUniqueSlug($data['name']);
             $data['created_by'] = auth()->id();
             $data['status'] = $data['status'] ?? 'active';
+            $data['is_enrollment_open'] = array_key_exists('is_enrollment_open', $data)
+                ? (bool) $data['is_enrollment_open']
+                : true;
 
             if ($request->hasFile('thumbnail')) {
                 $data['thumbnail'] = $this->uploadFile($request->file('thumbnail'), 'courses/thumbnails');
@@ -114,12 +117,16 @@ class CourseRepository implements CourseRepositoryInterface
 
     private function sanitizeCourseData(array $data): array
     {
-        $nullableEmptyFields = ['course_category_id', 'code', 'cricos', 'description', 'price', 'duration'];
+        $nullableEmptyFields = ['course_category_id', 'code', 'cricos', 'description', 'price', 'sale_price', 'duration'];
 
         foreach ($nullableEmptyFields as $field) {
             if (array_key_exists($field, $data) && $data[$field] === '') {
                 $data[$field] = null;
             }
+        }
+
+        if (array_key_exists('is_enrollment_open', $data)) {
+            $data['is_enrollment_open'] = filter_var($data['is_enrollment_open'], FILTER_VALIDATE_BOOLEAN);
         }
 
         return $data;

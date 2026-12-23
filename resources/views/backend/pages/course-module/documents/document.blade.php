@@ -346,7 +346,7 @@
 
                 openDelete(id, name) {
                     this.deleteName = name;
-                    this.deleteUrl = `/course-documents/${id}`;
+                    this.deleteUrl = @js(role_route('role.course-documents.delete', ['course' => $course->id, 'document' => '__DOC_ID__'])).replace('__DOC_ID__', id);
                     this.deleteOpen = true;
                 },
 

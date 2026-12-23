@@ -93,7 +93,7 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
-                                    {{ $slot->users->pluck('user.name')->filter()->join(', ') }}
+                                    {{ $slot->slotTeachers->pluck('teacher.name')->filter()->join(', ') }}
                                 </td>
                                 <td class="px-5 py-4 text-right text-sm">
                                     <div class="inline-flex gap-2">

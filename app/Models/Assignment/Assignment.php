@@ -25,6 +25,7 @@ class Assignment extends Model
         'description',
         'instructions',
         'total_marks',
+        'passing_marks',
         'due_date',
         'attachment',
         'assignment_type',
@@ -33,6 +34,7 @@ class Assignment extends Model
 
     protected $casts = [
         'total_marks' => 'decimal:2',
+        'passing_marks' => 'decimal:2',
         'due_date' => 'datetime',
     ];
 

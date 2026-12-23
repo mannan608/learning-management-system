@@ -65,6 +65,18 @@ class CourseUpdateRequest extends FormRequest
                 'min:0',
             ],
 
+            'sale_price' => [
+                'sometimes',
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'is_enrollment_open' => [
+                'sometimes',
+                'boolean',
+            ],
+
             'duration' => [
                 'sometimes',
                 'nullable',
@@ -101,5 +113,22 @@ class CourseUpdateRequest extends FormRequest
                 'max:255'
             ],
         ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $price = $this->filled('price') ? $this->input('price') : $this->route('course')?->price;
+            $salePrice = $this->input('sale_price');
+
+            if (
+                $this->exists('sale_price')
+                && $salePrice !== null
+                && $price !== null
+                && (float) $salePrice > (float) $price
+            ) {
+                $validator->errors()->add('sale_price', 'The sale price must not be greater than the regular price.');
+            }
+        });
     }
 }

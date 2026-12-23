@@ -20,6 +20,7 @@ class EnrollmentBatch extends Model
     protected $fillable = [
         'reference',
         'student_id',
+        'seats_total',
         'total_amount',
         'payment_status',
         'status',

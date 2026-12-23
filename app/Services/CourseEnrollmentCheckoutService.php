@@ -70,6 +70,7 @@ class CourseEnrollmentCheckoutService
             $batch = EnrollmentBatch::create([
                 'reference' => $this->generateReference('ENR'),
                 'student_id' => $student->id,
+                'seats_total' => $quantity,
                 'total_amount' => $lineTotal,
                 'payment_status' => 'pending',
                 'status' => 'confirmed',

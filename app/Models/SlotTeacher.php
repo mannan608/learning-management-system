@@ -31,6 +31,11 @@ class SlotTeacher extends Model
      */
     public function teacher(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->teacher();
     }
 }

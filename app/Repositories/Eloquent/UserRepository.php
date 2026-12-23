@@ -14,7 +14,7 @@ class UserRepository implements UserRepositoryInterface
     {
         return User::query()
             ->with('roles:id,name', 'primaryRole:id,name')
-            ->where('primary_role_id', '!=', 4)
+            ->whereDoesntHave('roles', fn ($query) => $query->where('name', 'student'))
             ->latest()
             ->paginate($perPage);
     }

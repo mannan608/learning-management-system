@@ -111,6 +111,10 @@
                                 </option>
                             </select>
                         </div>
+
+                        <x-form.select-input name="is_enrollment_open" label="Enrollment"
+                            :value="old('is_enrollment_open', '1')"
+                            :options="['1' => 'Open', '0' => 'Closed']" />
                     </div>
                 </div>
 
@@ -126,6 +130,9 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                             <x-form.input-text name="price" label="Price" type="number" step="0.01" min="0"
                                 value="{{ old('price') }}" placeholder="0.00" />
+
+                            <x-form.input-text name="sale_price" label="Sale Price (Optional)" type="number" step="0.01" min="0"
+                                value="{{ old('sale_price') }}" placeholder="0.00" />
 
                             <x-form.input-text name="duration" label="Duration" value="{{ old('duration') }}"
                                 placeholder="e.g. 3 Hours" />
