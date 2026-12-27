@@ -1,6 +1,17 @@
 @extends('backend.layouts.app')
 
 @section('content')
+    @php
+        $contentModules = $course->contentModules;
+        $quizModules = $course->quizModules;
+        $contentLessonCount = $contentModules->sum(fn ($module) => $module->lessons->count());
+        $quizLessonCount = $quizModules->sum(fn ($module) => $module->lessons->count());
+        $documents = $course->documents;
+        $slots = $course->slots;
+        $tiers = $course->permissionRoles;
+        $isActive = $course->status === 'active';
+    @endphp
+
     <div class="min-h-screen w-full scroll-smooth bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-7xl space-y-6">
 
@@ -12,27 +23,33 @@
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/20">
                                 <iconify-icon icon="lucide:layers" class="text-sm"></iconify-icon>
-                                Course Management
+                                {{ $course->category->name ?? 'Course Management' }}
                             </span>
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                                 <iconify-icon icon="lucide:heart-pulse" class="text-sm text-brand-600"></iconify-icon>
-                                HLTAID011 &bull; Provide First Aid &amp; CPR
+                                {{ $course->code ?: ($course->cricos ?: 'No code') }} &bull; {{ $course->name }}
                             </span>
                         </div>
                         <h1 class="mt-2.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                            Course Builder, Quizzes, Tiers &amp; Documents
+                            {{ $course->name }}
                         </h1>
                         <p class="mt-1 text-sm text-slate-500">
-                            Manage lessons, assessments, student tier permissions, training slots, and study files.
+                            {{ $course->description
+                                ? \Illuminate\Support\Str::limit(strip_tags($course->description), 160)
+                                : 'Manage lessons, assessments, student tier permissions, training slots, and study files.' }}
                         </p>
                     </div>
 
                     <div class="flex shrink-0 flex-wrap items-center gap-3">
                         <span
-                            class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
-                            <iconify-icon icon="lucide:check-circle-2" class="text-sm text-emerald-600"></iconify-icon>
-                            Published &bull; $135 AUD Base
+                            class="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold {{ $isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-600' }}">
+                            <iconify-icon icon="{{ $isActive ? 'lucide:check-circle-2' : 'lucide:x-circle' }}"
+                                class="text-sm {{ $isActive ? 'text-emerald-600' : 'text-slate-500' }}"></iconify-icon>
+                            {{ ucfirst($course->status ?? 'unknown') }}
+                            @if ($course->price !== null)
+                                &bull; ${{ number_format((float) $course->price, 2) }} AUD Base
+                            @endif
                         </span>
                     </div>
                 </div>
@@ -55,7 +72,9 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Course Content Module</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">Modules (2) & Lessons (2)</p>
+                            <p class="mt-0.5 text-xs text-slate-600">
+                                Modules ({{ $contentModules->count() }}) &amp; Lessons ({{ $contentLessonCount }})
+                            </p>
                         </div>
                     </a>
 
@@ -74,7 +93,9 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Quiz Module</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">Modules (2) & Lessons (2)</p>
+                            <p class="mt-0.5 text-xs text-slate-600">
+                                Modules ({{ $quizModules->count() }}) &amp; Lessons ({{ $quizLessonCount }})
+                            </p>
                         </div>
                     </a>
 
@@ -93,7 +114,9 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Tier Permissions</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">Silver, Gold &amp; Premium access</p>
+                            <p class="mt-0.5 text-xs text-slate-600">
+                                {{ $tiers->isEmpty() ? 'No tiers configured' : $tiers->pluck('name')->implode(', ') }}
+                            </p>
                         </div>
                     </a>
 
@@ -112,7 +135,10 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Course Documents</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">2 files &bull; PDFs &amp; manuals</p>
+                            <p class="mt-0.5 text-xs text-slate-600">
+                                {{ $documents->count() }} {{ \Illuminate\Support\Str::plural('file', $documents->count()) }}
+                                &bull; PDFs &amp; manuals
+                            </p>
                         </div>
                     </a>
                 </div>
@@ -144,49 +170,49 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 bg-white text-sm">
-                                <tr class="transition hover:bg-slate-50/70">
-                                    <td class="px-5 py-4 font-medium text-slate-900">
-                                        Sat, Dec 19 &bull; 9:00 AM &ndash; 4:30 PM
-                                    </td>
-                                    <td class="px-5 py-4 text-slate-600">
-                                        Downtown Medical Campus
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                            3 Seats Left
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-right">
-                                        <a href="#book"
-                                            class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700">
-                                            Manage &bull; $145
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr class="transition hover:bg-slate-50/70">
-                                    <td class="px-5 py-4 font-medium text-slate-900">
-                                        Mon, Dec 21 &bull; 5:30 PM &ndash; 10:00 PM
-                                    </td>
-                                    <td class="px-5 py-4 text-slate-600">
-                                        Northside Simulation Lab
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                            6 Seats Open
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-right">
-                                        <a href="#book"
-                                            class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700">
-                                            Manage &bull; $95
-                                        </a>
-                                    </td>
-                                </tr>
+                                @forelse ($slots as $slot)
+                                    @php
+                                        $seats = (int) $slot->available_seats;
+                                        $timeLabel = collect([$slot->start_time, $slot->end_time])
+                                            ->filter()
+                                            ->map(fn ($time) => \Illuminate\Support\Carbon::parse($time)->format('g:i A'))
+                                            ->implode(' – ');
+                                    @endphp
+                                    <tr class="transition hover:bg-slate-50/70">
+                                        <td class="px-5 py-4 font-medium text-slate-900">
+                                            {{ $slot->training_date?->format('D, M d') ?? '—' }}
+                                            @if ($timeLabel !== '')
+                                                &bull; {{ $timeLabel }}
+                                            @endif
+                                        </td>
+                                        <td class="px-5 py-4 text-slate-600">
+                                            {{ $slot->trainingCenter->name ?? '—' }}
+                                        </td>
+                                        <td class="px-5 py-4">
+                                            <span
+                                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $seats > 0 ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-rose-600/20' }}">
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full {{ $seats > 0 ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                                                {{ $seats > 0 ? $seats . ' Seats Left' : 'Sold Out' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 text-right">
+                                            <a href="{{ role_route('role.course-slots.edit', ['course_slot' => $slot]) }}"
+                                                class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700">
+                                                Manage
+                                                @if ($slot->price !== null)
+                                                    &bull; ${{ number_format((float) $slot->price, 2) }}
+                                                @endif
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-5 py-10 text-center text-sm text-slate-500">
+                                            No training slots scheduled for this course yet.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -207,48 +233,45 @@
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-100">
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">1. Scene Safety &amp; DRSABCD Action Plan</p>
-                            <p class="mt-0.5 text-xs text-slate-500">Video Lesson &bull; 14 mins &bull; Silver &amp; Above
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a href="#"
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                Edit
-                            </a>
-                        </div>
-                    </div>
+                    @forelse ($contentModules as $module)
+                        <div class="py-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span
+                                        class="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-slate-200 bg-white px-1.5 text-xs font-semibold tabular-nums text-slate-600">
+                                        {{ $loop->iteration }}
+                                    </span>
+                                    <p class="text-sm font-semibold text-slate-900">{{ $module->title }}</p>
+                                    <span
+                                        class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600">
+                                        {{ $module->lessons->count() }}
+                                        {{ \Illuminate\Support\Str::plural('Lesson', $module->lessons->count()) }}
+                                    </span>
+                                </div>
+                                <a href="{{ role_route('role.courses.contents.edit', ['course' => $course, 'module' => $module]) }}"
+                                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                    Edit
+                                </a>
+                            </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">2. Adult &amp; Child CPR + AED Pad Placement
-                            </p>
-                            <p class="mt-0.5 text-xs text-slate-500">Practical Guide &bull; 22 mins &bull; Gold &amp; Above
-                            </p>
+                            @if ($module->lessons->isNotEmpty())
+                                <ul class="mt-2 space-y-1.5 pl-8">
+                                    @foreach ($module->lessons as $lesson)
+                                        <li class="flex items-center gap-2 text-sm text-slate-600">
+                                            <iconify-icon icon="lucide:dot" class="text-base text-slate-400"></iconify-icon>
+                                            {{ $lesson->title }}
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <p class="mt-2 pl-8 text-xs text-slate-400">No lessons in this module yet.</p>
+                            @endif
                         </div>
-                        <div class="flex items-center gap-2">
-                            <a href="#"
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                Edit
-                            </a>
+                    @empty
+                        <div class="py-10 text-center text-sm text-slate-500">
+                            No content modules yet. Add a content module to organize lessons for this course.
                         </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">3. Trauma Case Studies &amp; Paramedic
-                                Walkthroughs</p>
-                            <p class="mt-0.5 text-xs text-slate-500">Case Study &bull; 28 mins &bull; Premium Only</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a href="#"
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                Edit
-                            </a>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -266,35 +289,47 @@
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-100">
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">Q1. Target chest compression rate for adult
-                                CPR?</p>
-                            <p class="mt-0.5 text-xs text-slate-500">10 Points &bull; Answer: 100&ndash;120
-                                compressions/min</p>
-                        </div>
-                        <a href="#"
-                            class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Edit
-                        </a>
-                    </div>
+                    @forelse ($quizModules as $module)
+                        <div class="py-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span
+                                        class="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-slate-200 bg-white px-1.5 text-xs font-semibold tabular-nums text-slate-600">
+                                        {{ $loop->iteration }}
+                                    </span>
+                                    <p class="text-sm font-semibold text-slate-900">{{ $module->title }}</p>
+                                    <span
+                                        class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600">
+                                        {{ $module->lessons->count() }}
+                                        {{ \Illuminate\Support\Str::plural('Lesson', $module->lessons->count()) }}
+                                    </span>
+                                </div>
+                                <a href="{{ role_route('role.courses.quizzes.edit', ['course' => $course, 'module' => $module]) }}"
+                                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                    Edit
+                                </a>
+                            </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">Q2. Pediatric AED pad placement &amp; safety
-                                check</p>
-                            <p class="mt-0.5 text-xs text-slate-500">15 Points &bull; Answer: Anterior-posterior or
-                                pediatric pads</p>
+                            @if ($module->lessons->isNotEmpty())
+                                <ul class="mt-2 space-y-1.5 pl-8">
+                                    @foreach ($module->lessons as $lesson)
+                                        <li class="flex items-center gap-2 text-sm text-slate-600">
+                                            <iconify-icon icon="lucide:dot" class="text-base text-slate-400"></iconify-icon>
+                                            {{ $lesson->title }}
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <p class="mt-2 pl-8 text-xs text-slate-400">No lessons in this module yet.</p>
+                            @endif
                         </div>
-                        <a href="#"
-                            class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            Edit
-                        </a>
-                    </div>
+                    @empty
+                        <div class="py-10 text-center text-sm text-slate-500">
+                            No quiz modules yet. Add a quiz module to organize assessments for this course.
+                        </div>
+                    @endforelse
                 </div>
             </div>
-
-           
 
             <!-- SECTION 3: VIEW / DOWNLOAD DOCUMENTS -->
             <div id="student-documents-module"
@@ -311,41 +346,37 @@
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-100">
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">DRSABCD Emergency Action Chart.pdf</p>
-                            <p class="mt-0.5 text-xs text-slate-500">1.8 MB &bull; Silver Tier</p>
+                    @forelse ($documents as $document)
+                        @php $fileUrl = asset($document->file); @endphp
+                        <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">{{ $document->name }}</p>
+                                <p class="mt-0.5 text-xs text-slate-500">
+                                    {{ $document->formatted_size }}
+                                    @if ($document->extension)
+                                        &bull; {{ strtoupper($document->extension) }}
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ $fileUrl }}" target="_blank"
+                                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                                    View
+                                </a>
+                                <a href="{{ $fileUrl }}" download
+                                    class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                                    Download
+                                </a>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <a href="#"
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-                                View
-                            </a>
-                            <a href="#"
-                                class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
-                                Download
-                            </a>
+                    @empty
+                        <div class="py-10 text-center text-sm text-slate-500">
+                            No documents uploaded for this course yet.
                         </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                        <div>
-                            <p class="text-sm font-semibold text-slate-900">Paramedic Clinical Field Manual.pdf</p>
-                            <p class="mt-0.5 text-xs text-slate-500">6.4 MB &bull; Premium Tier</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a href="#"
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-                                View
-                            </a>
-                            <a href="#"
-                                class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
-                                Download
-                            </a>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
+
              <!-- SECTION 4: STUDENT TIER PERMISSIONS -->
             <div id="student-tier-permissions"
                 class="scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">

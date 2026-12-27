@@ -54,9 +54,18 @@ class CourseController extends Controller
             ->with('success', 'Course created successfully.');
     }
 
-    public function show(string $role,Request $request, Course $course): View
+    public function show(string $role, Request $request, Course $course): View
     {
         $request->user()->can('course.view') || abort(403);
+
+        $course->load([
+            'category',
+            'contentModules.lessons',
+            'quizModules.lessons',
+            'documents',
+            'slots.trainingCenter' => fn ($query) => $query->orderBy('training_date'),
+            'permissionRoles',
+        ]);
 
         return view('backend.pages.courses.show', [
             'course' => $course,
