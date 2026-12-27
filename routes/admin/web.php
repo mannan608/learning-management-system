@@ -103,6 +103,8 @@ Route::prefix('{role}')
                 Route::get('course-quiz', 'index')->name('quizzes.index');
                 Route::get('course-quiz/create', 'create')->name('quizzes.create');
                 Route::post('course-quiz', 'store')->name('quizzes.store');
+                Route::get('course-quiz/{module}/lessons/create', 'createLessons')->name('quizzes.lessons.create');
+                Route::post('course-quiz/{module}/lessons', 'storeLessons')->name('quizzes.lessons.store');
                 Route::get('course-quiz/{module}/edit', 'edit')->name('quizzes.edit');
                 Route::get('course-quiz/{module}/lessons/{lesson}/edit', 'edit')->name('quizzes.lessons.edit');
                 Route::put('course-quiz/{module}', 'update')->name('quizzes.update');

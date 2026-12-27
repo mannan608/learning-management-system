@@ -5,14 +5,17 @@
     @php
         $isEdit = isset($module) && $module->exists;
         $isLessonEdit = isset($lesson);
+        $addingLessons = $addingLessons ?? false;
 
         $action = $isLessonEdit
             ? role_route('role.courses.quizzes.lessons.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson])
+            : ($addingLessons
+            ? role_route('role.courses.quizzes.lessons.store', ['course' => $course, 'module' => $module])
             : ($isEdit
             ? role_route('role.courses.quizzes.update', ['course' => $course, 'module' => $module])
-            : role_route('role.courses.quizzes.store', ['course' => $course]));
+            : role_route('role.courses.quizzes.store', ['course' => $course])));
 
-        $initialLessons = old('lessons', $isEdit
+        $initialLessons = old('lessons', $isEdit && ! $addingLessons
             ? $module->lessons->map(fn ($lesson) => ['id' => $lesson->id, 'title' => $lesson->title])->values()->all()
             : []);
     @endphp
@@ -20,7 +23,7 @@
     <form action="{{ $action }}" method="POST">
 
         @csrf
-        @if ($isEdit)
+        @if ($isEdit && ! $addingLessons)
             @method('PUT')
         @endif
 
@@ -29,11 +32,11 @@
             {{-- Page Header --}}
             <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                 <h1 class="text-xl font-semibold text-slate-900 dark:text-white">
-                    {{ $isLessonEdit ? 'Edit Lesson' : ($isEdit ? 'Edit Quiz Module' : 'Create Quiz Module') }}
+                    {{ $addingLessons ? 'Add Lessons' : ($isLessonEdit ? 'Edit Lesson' : ($isEdit ? 'Edit Quiz Module' : 'Create Quiz Module')) }}
                 </h1>
 
                 <p class="mt-1 text-sm text-slate-500">
-                    Add a module and organize its lessons.
+                    {{ $addingLessons ? 'Add one or more lessons to this module.' : 'Add a module and organize its lessons.' }}
                 </p>
 
                 <p class="mt-2 text-sm font-medium text-brand-600">
@@ -45,7 +48,12 @@
             <div x-data="courseModuleBuilder(@js($initialLessons))"
                 class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
 
-                @if ($isLessonEdit)
+                @if ($addingLessons)
+                    <div class="mb-6 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 dark:border-brand-900 dark:bg-brand-950/30">
+                        <div class="text-xs font-medium uppercase tracking-wide text-brand-700 dark:text-brand-300">Module</div>
+                        <div class="mt-1 text-base font-semibold text-slate-900 dark:text-white">{{ $module->title }}</div>
+                    </div>
+                @elseif ($isLessonEdit)
                     <input type="hidden" name="title" value="{{ $module->title }}">
                 @else
                 {{-- Module Name --}}
@@ -190,7 +198,7 @@
 
                     <button type="submit"
                         class="rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-                        {{ $isLessonEdit ? 'Update Lesson' : ($isEdit ? 'Update Module' : 'Save Module') }}
+                        {{ $addingLessons ? 'Add Lessons' : ($isLessonEdit ? 'Update Lesson' : ($isEdit ? 'Update Module' : 'Save Module')) }}
                     </button>
 
                 </div>
