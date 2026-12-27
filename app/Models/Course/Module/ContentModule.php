@@ -8,22 +8,20 @@ use App\Models\Quiz\Quiz;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class CourseModuleLesson extends Model
+class ContentModuleLesson extends Model
 {
     use SoftDeletes;
 
     protected $fillable = [
-        'module_id',
+        'course_id',
+        'id',
         'title',
         'slug',
-        'type',
         'status',
-        'order',
     ];
 
     protected $casts = [
         'status' => 'boolean',
-        'order' => 'integer',
     ];
 
     /*

@@ -81,7 +81,7 @@ Route::prefix('{role}')
             Route::delete('documents/{document}', 'destroyDocument')->name('course-documents.delete');
         });
 
-        // Content Modules (type: content)
+        // Content Modules
         Route::prefix('courses/{course}')
             ->name('courses.')
             ->controller(ContentModuleController::class)
@@ -94,7 +94,7 @@ Route::prefix('{role}')
                 Route::delete('course-content/{module}', 'destroy')->name('contents.destroy');
             });
 
-        // Quiz Modules (type: quiz)
+        // Quiz Modules
         Route::prefix('courses/{course}')
             ->name('courses.')
             ->controller(QuizModuleController::class)

@@ -15,18 +15,17 @@ class ContentModuleController extends Controller
 {
     public function __construct(private readonly CourseModuleService $modules) {}
 
-    public function index()
+    public function index(string $role, Course $course):View
     {
-        
-
-        return view('backend.pages.course-module.content-module.index');
+        return view('backend.pages.course-module.content-module.index',compact('course'));
     }
 
-    public function create(Course $course): View
+    public function create(string $role, Course $course): View
     {
-        request()->user()->can('modules.create') || abort(403);
-
-        return view('backend.pages.course-module.content-module.create', compact('course'));
+        return view(
+            'backend.pages.course-module.content-module.create',
+            compact('course', 'role')
+        );
     }
 
     public function store(StoreCourseModuleRequest $request, Course $course): RedirectResponse

@@ -15,16 +15,14 @@ class QuizModuleController extends Controller
 {
     public function __construct(private readonly CourseModuleService $modules) {}
 
-    public function index()
-    {
-              
-
+    public function index(string $role, Course $course):View
+    {             
         return view('backend.pages.course-module.quiz-module.index');
     }
 
-    public function create(Course $course): View
+    public function create(string $role, Course $course): View
     {
-        request()->user()->can('modules.create') || abort(403);
+        // request()->user()->can('modules.create') || abort(403);
 
         return view('backend.pages.course-module.quiz-module.create', compact('course'));
     }
