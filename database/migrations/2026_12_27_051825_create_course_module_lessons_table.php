@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -8,29 +9,35 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('content_module_lessons', function (Blueprint $table) {
+        Schema::create('course_module_lessons', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('content_module_id')
-                ->constrained('content_modules')
+            $table->foreignId('module_id')
+                ->constrained('course_modules')
                 ->cascadeOnDelete();
 
             $table->string('title');
             $table->string('slug');
-           
-            $table->boolean('status')->default(true);
+
             $table->unsignedInteger('order')->default(0);
+
+            $table->enum('status', ['active', 'inactive'])
+                ->default('active');
 
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['content_module_id', 'slug']);
-            $table->index(['content_module_id', 'status']);
+            $table->unique(
+                ['module_id', 'slug'],
+                'module_lesson_slug_unique'
+            );
+
+            $table->index(['module_id', 'status']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('content_module_lessons');
+        Schema::dropIfExists('course_module_lessons');
     }
 };

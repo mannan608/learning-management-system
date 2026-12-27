@@ -24,9 +24,9 @@ class CourseModule extends Model
     ];
 
     protected $attributes = [
-        'type' => 'content',
+        'type' => self::TYPE_CONTENT,
         'order' => 0,
-        'status' => 'active',
+        'status' => self::STATUS_ACTIVE,
     ];
 
     protected $casts = [
@@ -40,11 +40,11 @@ class CourseModule extends Model
     |--------------------------------------------------------------------------
     */
 
-    const TYPE_CONTENT = 'content';
-    const TYPE_QUIZ = 'quiz';
+    public const TYPE_CONTENT = 'content';
+    public const TYPE_QUIZ = 'quiz';
 
-    const STATUS_ACTIVE = 'active';
-    const STATUS_INACTIVE = 'inactive';
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
 
     /*
     |--------------------------------------------------------------------------
@@ -59,12 +59,13 @@ class CourseModule extends Model
 
     public function lessons(): HasMany
     {
-        return $this->hasMany(CourseModuleLesson::class, 'module_id');
+        return $this->hasMany(CourseModuleLesson::class, 'module_id')
+            ->orderBy('order');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Query Scopes
+    | Scopes
     |--------------------------------------------------------------------------
     */
 
@@ -90,12 +91,12 @@ class CourseModule extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('order', 'asc');
+        return $query->orderBy('order');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Helper Methods
+    | Helpers
     |--------------------------------------------------------------------------
     */
 
@@ -114,29 +115,20 @@ class CourseModule extends Model
         return $this->type === self::TYPE_QUIZ;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Selectable Module Types
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Metadata for every selectable module type, keyed by the type value.
-     * Add a new constant + entry here to support another module type.
-     */
     public static function types(): array
     {
         return [
             self::TYPE_CONTENT => [
                 'label' => 'Content Module',
                 'icon' => 'lucide:book-open',
-                'description' => 'Create learning modules with multiple lessons, reading content and video links.',
+                'description' => 'Organize learning content and lessons.',
                 'route' => 'role.courses.contents.index',
             ],
+
             self::TYPE_QUIZ => [
                 'label' => 'Quiz Module',
                 'icon' => 'lucide:clipboard-check',
-                'description' => 'Create assessment modules with multiple quiz lessons, passing scores and attempt limits.',
+                'description' => 'Organize quiz lessons and assessments.',
                 'route' => 'role.courses.quizzes.index',
             ],
         ];

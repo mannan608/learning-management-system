@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,24 +11,33 @@ return new class extends Migration
     {
         Schema::create('course_modules', function (Blueprint $table) {
             $table->id();
-            
+
             $table->foreignId('course_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->enum('type', ['content', 'quiz'])->default('content');
+            $table->enum('type', ['content', 'quiz'])
+                ->default('content');
+
             $table->string('title');
-            $table->string('slug')->nullable();
+            $table->string('slug');
+
             $table->text('description')->nullable();
+
             $table->unsignedInteger('order')->default(0);
-            $table->enum('status', ['active', 'inactive'])->default('active');
+
+            $table->enum('status', ['active', 'inactive'])
+                ->default('active');
 
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['course_id', 'slug']);
-            $table->index(['course_id', 'type']);
-            $table->index('status');
+            $table->unique(
+                ['course_id', 'type', 'slug'],
+                'course_module_slug_unique'
+            );
+
+            $table->index(['course_id', 'type', 'status']);
         });
     }
 

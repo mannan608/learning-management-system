@@ -56,21 +56,6 @@ class Course extends Model
         return $this->hasMany(CourseSlot::class);
     }
 
-    public function modules(): HasMany
-    {
-        return $this->hasMany(CourseModule::class);
-    }
-
-    public function contentModules(): HasMany
-    {
-        return $this->modules()->where('type', CourseModule::TYPE_CONTENT);
-    }
-
-    public function quizModules(): HasMany
-    {
-        return $this->modules()->where('type', CourseModule::TYPE_QUIZ);
-    }
-
     public function trainers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'course_trainers', 'course_id', 'user_id')->withTimestamps();
@@ -113,5 +98,22 @@ class Course extends Model
         }
 
         return $query->where('created_by', $user->id);
+    }
+
+    public function modules(): HasMany
+    {
+        return $this->hasMany(CourseModule::class)->orderBy('order');
+    }
+
+    public function contentModules(): HasMany
+    {
+        return $this->modules()
+            ->where('type', CourseModule::TYPE_CONTENT);
+    }
+
+    public function quizModules(): HasMany
+    {
+        return $this->modules()
+            ->where('type', CourseModule::TYPE_QUIZ);
     }
 }

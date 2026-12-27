@@ -59,19 +59,28 @@ Route::prefix('{role}')
         Route::resource('training-centers', TrainingCenterController::class);
         Route::resource('course-categories', CourseCategoryController::class);
 
-        //Course Module (must be registered before the courses resource
-
-        Route::match(['GET', 'POST'], '/course-modules', [
-            CourseModuleController::class,
-            'index'
-        ])->name('modules.index');
-
-
         // Courses & Slots
         Route::resource('courses', CourseController::class);
         Route::resource('course-slots', CourseSlotController::class);
 
         Route::get('courses/{course}/slots', [StudentController::class, 'courseSlots'])->name('courses.slots');
+
+        //Course Module (must be registered before the courses resource)
+
+        Route::match(['GET', 'POST'], '/course-modules', [CourseModuleController::class, 'index'])->name('modules.index');
+
+
+        Route::prefix('courses/{course}')->name('courses.')->controller(CourseModuleController::class)->group(function () {
+
+            // Content Modules
+            Route::post('/content-modules', [CourseModuleController::class, 'storeContent'])->name('content-modules.store');
+
+            // Quiz Modules
+            Route::post('/quiz-modules', [CourseModuleController::class, 'storeQuiz'])->name('quiz-modules.store');
+        });
+
+
+
 
 
         // Course Documents
