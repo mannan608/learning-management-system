@@ -24,9 +24,14 @@ class CourseModuleService
                 'type' => $type,
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
-                'order' => (int) ($data['order'] ?? 0),
                 'status' => $data['status'] ?? CourseModule::STATUS_ACTIVE,
             ];
+
+            if (isset($data['order'])) {
+                $moduleData['order'] = (int) $data['order'];
+            } elseif (! $module) {
+                $moduleData['order'] = (int) $course->modules()->where('type', $type)->max('order') + 1;
+            }
 
             if (! $module) {
                 $moduleData['slug'] = $this->uniqueSlug($course->id, $data['title']);
@@ -59,8 +64,9 @@ class CourseModuleService
 
             $attributes = [
                 'title' => $lessonData['title'],
-                'type' => $type,
-                'status' => array_key_exists('status', $lessonData) ? (bool) $lessonData['status'] : true,
+                'status' => (array_key_exists('status', $lessonData) && ! $lessonData['status'])
+                    ? 'inactive'
+                    : 'active',
                 'order' => (int) ($lessonData['order'] ?? $index),
             ];
 

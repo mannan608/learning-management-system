@@ -1,19 +1,32 @@
-
 @extends('backend.layouts.app')
 
 @section('content')
 
-    <form action="{{ role_route('role.courses.contents.store', ['course' => $course]) }}"
-        method="POST">
+    @php
+        $isEdit = isset($module) && $module->exists;
+
+        $action = $isEdit
+            ? role_route('role.courses.contents.update', ['course' => $course, 'module' => $module])
+            : role_route('role.courses.contents.store', ['course' => $course]);
+
+        $initialLessons = old('lessons', $isEdit
+            ? $module->lessons->map(fn ($lesson) => ['id' => $lesson->id, 'title' => $lesson->title])->values()->all()
+            : []);
+    @endphp
+
+    <form action="{{ $action }}" method="POST">
 
         @csrf
+        @if ($isEdit)
+            @method('PUT')
+        @endif
 
         <div class="mx-auto max-w-5xl space-y-6">
 
             {{-- Page Header --}}
             <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                 <h1 class="text-xl font-semibold text-slate-900 dark:text-white">
-                    Create Content Module
+                    {{ $isEdit ? 'Edit Content Module' : 'Create Content Module' }}
                 </h1>
 
                 <p class="mt-1 text-sm text-slate-500">
@@ -26,7 +39,7 @@
             </div>
 
             {{-- Module Builder --}}
-            <div x-data="courseModuleBuilder()"
+            <div x-data="courseModuleBuilder(@js($initialLessons))"
                 class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
 
                 {{-- Module Name --}}
@@ -36,13 +49,13 @@
                     </label>
 
                     <input type="text"
-                        name="name"
-                        value="{{ old('name') }}"
+                        name="title"
+                        value="{{ old('title', $module->title ?? '') }}"
                         placeholder="Enter course module name"
                         required
-                        class="w-full rounded-lg border placeholder:text-neutral-400 border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none placeholder:text-neutral-400 focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
 
-                    @error('name')
+                    @error('title')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -87,7 +100,7 @@
                 {{-- Lesson List --}}
                 <div class="space-y-3">
 
-                    <template x-for="(lesson, index) in lessons" :key="lesson.id">
+                    <template x-for="(lesson, index) in lessons" :key="lesson._key">
 
                         <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
 
@@ -104,7 +117,7 @@
                                 </div>
 
                                 <button type="button"
-                                    @click="removeLesson(lesson.id)"
+                                    @click="removeLesson(lesson._key)"
                                     class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">
                                     Remove
                                 </button>
@@ -116,12 +129,16 @@
                                     Lesson Name <span class="text-red-500">*</span>
                                 </label>
 
+                                <input type="hidden"
+                                    :name="`lessons[${index}][id]`"
+                                    :value="lesson.id ?? ''">
+
                                 <input type="text"
-                                    :name="`lessons[${index}][name]`"
-                                    x-model="lesson.name"
+                                    :name="`lessons[${index}][title]`"
+                                    x-model="lesson.title"
                                     placeholder="Enter lesson name"
                                     required
-                                    class="w-full rounded-lg placeholder:text-neutral-500 border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                             </div>
 
                         </div>
@@ -141,18 +158,28 @@
 
                 </div>
 
+                {{-- Validation --}}
+                @error('lessons')
+                    <p class="mt-3 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+
+                @foreach ($errors->get('lessons.*') as $messages)
+                    @foreach ($messages as $message)
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @endforeach
+                @endforeach
+
                 {{-- Actions --}}
                 <div class="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row dark:border-slate-700">
 
-                    <a href="{{ url()->previous() }}"
+                    <a href="{{ role_route('role.courses.contents.index', ['course' => $course]) }}"
                         class="rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
                         Cancel
                     </a>
 
                     <button type="submit"
-                        x-show="lessons.length > 0"
                         class="rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-                        Save Module
+                        {{ $isEdit ? 'Update Module' : 'Save Module' }}
                     </button>
 
                 </div>
@@ -167,21 +194,27 @@
 
 @push('scripts')
 <script>
-    function courseModuleBuilder() {
+    function courseModuleBuilder(initialLessons = []) {
+        let keySeed = 1;
+
         return {
-            lessons: [],
-            nextId: 1,
+            lessons: (initialLessons || []).map((lesson) => ({
+                _key: 'lesson-' + (keySeed++),
+                id: lesson.id ?? null,
+                title: lesson.title ?? '',
+            })),
 
             addLesson() {
                 this.lessons.push({
-                    id: this.nextId++,
-                    name: '',
+                    _key: 'lesson-' + (keySeed++),
+                    id: null,
+                    title: '',
                 });
             },
 
-            removeLesson(id) {
+            removeLesson(key) {
                 this.lessons = this.lessons.filter(
-                    lesson => lesson.id !== id
+                    lesson => lesson._key !== key
                 );
             },
         };

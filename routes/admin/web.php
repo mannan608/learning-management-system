@@ -69,20 +69,6 @@ Route::prefix('{role}')
 
         Route::match(['GET', 'POST'], '/course-modules', [CourseModuleController::class, 'index'])->name('modules.index');
 
-
-        Route::prefix('courses/{course}')->name('courses.')->controller(CourseModuleController::class)->group(function () {
-
-            // Content Modules
-            Route::post('/content-modules', [CourseModuleController::class, 'storeContent'])->name('content-modules.store');
-
-            // Quiz Modules
-            Route::post('/quiz-modules', [CourseModuleController::class, 'storeQuiz'])->name('quiz-modules.store');
-        });
-
-
-
-
-
         // Course Documents
         Route::prefix('courses/{course}')->controller(CourseController::class)->group(function () {
             Route::get('documents', 'createDocument')->name('course.documents.index');
@@ -101,6 +87,7 @@ Route::prefix('{role}')
                 Route::get('course-content/{module}/edit', 'edit')->name('contents.edit');
                 Route::put('course-content/{module}', 'update')->name('contents.update');
                 Route::delete('course-content/{module}', 'destroy')->name('contents.destroy');
+                Route::delete('course-content/{module}/lessons/{lesson}', 'destroyLesson')->name('contents.lessons.destroy');
             });
 
         // Quiz Modules
@@ -114,6 +101,7 @@ Route::prefix('{role}')
                 Route::get('course-quiz/{module}/edit', 'edit')->name('quizzes.edit');
                 Route::put('course-quiz/{module}', 'update')->name('quizzes.update');
                 Route::delete('course-quiz/{module}', 'destroy')->name('quizzes.destroy');
+                Route::delete('course-quiz/{module}/lessons/{lesson}', 'destroyLesson')->name('quizzes.lessons.destroy');
             });
 
         Route::resource('pages', PageController::class);

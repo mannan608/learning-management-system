@@ -8,7 +8,7 @@ class StoreCourseModuleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('modules.create') || $this->user()?->can('course.edit') ? true : false;
+        return (bool) ($this->user()?->can('module.manage') || $this->user()?->can('course.edit'));
     }
 
     public function rules(): array

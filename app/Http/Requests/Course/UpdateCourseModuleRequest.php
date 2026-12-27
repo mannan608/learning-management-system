@@ -6,6 +6,6 @@ class UpdateCourseModuleRequest extends StoreCourseModuleRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('modules.edit') || $this->user()?->can('course.edit') ? true : false;
+        return (bool) ($this->user()?->can('module.manage') || $this->user()?->can('course.edit'));
     }
 }

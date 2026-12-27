@@ -7,6 +7,7 @@ use App\Http\Requests\Course\StoreCourseModuleRequest;
 use App\Http\Requests\Course\UpdateCourseModuleRequest;
 use App\Models\Course\Course;
 use App\Models\Course\CourseModule;
+use App\Models\Course\CourseModuleLesson;
 use App\Services\CourseModuleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -15,9 +16,13 @@ class ContentModuleController extends Controller
 {
     public function __construct(private readonly CourseModuleService $modules) {}
 
-    public function index(string $role, Course $course):View
+    public function index(string $role, Course $course): View
     {
-        return view('backend.pages.course-module.content-module.index',compact('course'));
+        $modules = $course->contentModules()
+            ->with('lessons')
+            ->get();
+
+        return view('backend.pages.course-module.content-module.index', compact('course', 'modules'));
     }
 
     public function create(string $role, Course $course): View
@@ -28,7 +33,7 @@ class ContentModuleController extends Controller
         );
     }
 
-    public function store(StoreCourseModuleRequest $request, Course $course): RedirectResponse
+    public function store(string $role, StoreCourseModuleRequest $request, Course $course): RedirectResponse
     {
         $this->modules->save($course, CourseModule::TYPE_CONTENT, $request->validated());
 
@@ -37,9 +42,9 @@ class ContentModuleController extends Controller
             ->with('success', 'Content module created successfully.');
     }
 
-    public function edit(Course $course, CourseModule $module): View
+    public function edit(string $role, Course $course, CourseModule $module): View
     {
-        request()->user()->can('modules.edit') || abort(403);
+        request()->user()->can('module.manage') || abort(403);
 
         abort_unless($module->course_id === $course->id && $module->isContent(), 404);
         $module->load('lessons');
@@ -47,7 +52,7 @@ class ContentModuleController extends Controller
         return view('backend.pages.course-module.content-module.create', compact('course', 'module'));
     }
 
-    public function update(UpdateCourseModuleRequest $request, Course $course, CourseModule $module): RedirectResponse
+    public function update(string $role, UpdateCourseModuleRequest $request, Course $course, CourseModule $module): RedirectResponse
     {
         abort_unless($module->course_id === $course->id && $module->isContent(), 404);
 
@@ -58,9 +63,9 @@ class ContentModuleController extends Controller
             ->with('success', 'Content module updated successfully.');
     }
 
-    public function destroy(Course $course, CourseModule $module): RedirectResponse
+    public function destroy(string $role, Course $course, CourseModule $module): RedirectResponse
     {
-        request()->user()->can('modules.delete') || abort(403);
+        request()->user()->can('module.manage') || abort(403);
 
         abort_unless($module->course_id === $course->id && $module->isContent(), 404);
         $this->modules->delete($module);
@@ -68,5 +73,19 @@ class ContentModuleController extends Controller
         return redirect()
             ->to(role_route('role.courses.contents.index', ['course' => $course]))
             ->with('success', 'Content module deleted successfully.');
+    }
+
+    public function destroyLesson(string $role, Course $course, CourseModule $module, CourseModuleLesson $lesson): RedirectResponse
+    {
+        request()->user()->can('module.manage') || abort(403);
+
+        abort_unless($module->course_id === $course->id && $module->isContent(), 404);
+        abort_unless($lesson->module_id === $module->id, 404);
+
+        $lesson->delete();
+
+        return redirect()
+            ->to(role_route('role.courses.contents.index', ['course' => $course]))
+            ->with('success', 'Lesson deleted successfully.');
     }
 }
