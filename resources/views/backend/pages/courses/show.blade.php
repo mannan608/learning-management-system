@@ -55,7 +55,7 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Course Content Module</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">3 modules &bull; Lessons &amp; guides</p>
+                            <p class="mt-0.5 text-xs text-slate-600">Modules (2) & Lessons (2)</p>
                         </div>
                     </a>
 
@@ -74,7 +74,7 @@
                         </div>
                         <div class="mt-3">
                             <h2 class="text-sm font-semibold text-slate-900">Quiz Module</h2>
-                            <p class="mt-0.5 text-xs text-slate-600">2 Quiz Modules &bull; Assessments</p>
+                            <p class="mt-0.5 text-xs text-slate-600">Modules (2) & Lessons (2)</p>
                         </div>
                     </a>
 
