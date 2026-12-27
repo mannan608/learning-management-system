@@ -12,32 +12,37 @@ return new class extends Migration
         Schema::create('course_modules', function (Blueprint $table) {
             $table->id();
 
+            // Parent course
             $table->foreignId('course_id')
-                ->constrained()
+                ->constrained('courses')
                 ->cascadeOnDelete();
 
-            $table->enum('type', ['content', 'quiz'])
-                ->default('content');
+            // Fixed module types: content / quiz
+            $table->string('type', 20)->default('content');
 
+            // Module information
             $table->string('title');
             $table->string('slug');
-
             $table->text('description')->nullable();
 
+            // Module ordering within its category
             $table->unsignedInteger('order')->default(0);
 
-            $table->enum('status', ['active', 'inactive'])
-                ->default('active');
+            $table->string('status', 20)->default('active');
 
             $table->timestamps();
             $table->softDeletes();
 
+            // Prevent duplicate module slugs within the same course and type
             $table->unique(
                 ['course_id', 'type', 'slug'],
-                'course_module_slug_unique'
+                'course_modules_course_type_slug_unique'
             );
 
-            $table->index(['course_id', 'type', 'status']);
+            $table->index(
+                ['course_id', 'type', 'status'],
+                'course_modules_lookup_index'
+            );
         });
     }
 
