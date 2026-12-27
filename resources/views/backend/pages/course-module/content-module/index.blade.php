@@ -147,7 +147,7 @@
 
                         <!-- Module Actions -->
                         <div class="flex items-center gap-1.5">
-                            <a href="{{ role_route('role.courses.contents.edit', ['course' => $course, 'module' => $module]) }}"
+                            <a href="{{ role_route('role.courses.contents.lessons.create', ['course' => $course, 'module' => $module]) }}"
                                 class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <span>+ Add Lesson</span>
                             </a>

@@ -53,6 +53,11 @@ class CourseModuleService
         return $module->delete();
     }
 
+    public function uniqueLessonSlugForModule(CourseModule $module, string $title): string
+    {
+        return $this->uniqueLessonSlug($module->id, $title);
+    }
+
     private function syncLessons(CourseModule $module, string $type, array $lessons): void
     {
         $keepIds = [];

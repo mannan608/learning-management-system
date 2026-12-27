@@ -33,6 +33,42 @@ class ContentModuleController extends Controller
         );
     }
 
+    public function createLessons(string $role, Course $course, CourseModule $module): View
+    {
+        request()->user()->can('module.manage') || abort(403);
+        abort_unless($module->course_id === $course->id && $module->isContent(), 404);
+
+        return view('backend.pages.course-module.content-module.create', [
+            'course' => $course,
+            'module' => $module,
+            'addingLessons' => true,
+        ]);
+    }
+
+    public function storeLessons(string $role, Course $course, CourseModule $module, \Illuminate\Http\Request $request): RedirectResponse
+    {
+        request()->user()->can('module.manage') || abort(403);
+        abort_unless($module->course_id === $course->id && $module->isContent(), 404);
+
+        $data = $request->validate([
+            'lessons' => ['required', 'array', 'min:1'],
+            'lessons.*.title' => ['required', 'string', 'max:255'],
+        ]);
+
+        foreach ($data['lessons'] as $lessonData) {
+            $module->lessons()->create([
+                'title' => $lessonData['title'],
+                'slug' => $this->modules->uniqueLessonSlugForModule($module, $lessonData['title']),
+                'status' => 'active',
+                'order' => (int) $module->lessons()->max('order') + 1,
+            ]);
+        }
+
+        return redirect()
+            ->to(role_route('role.courses.contents.index', ['course' => $course]))
+            ->with('success', 'Lessons added successfully.');
+    }
+
     public function store(string $role, StoreCourseModuleRequest $request, Course $course): RedirectResponse
     {
         $this->modules->save($course, CourseModule::TYPE_CONTENT, $request->validated());

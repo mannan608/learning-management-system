@@ -85,6 +85,8 @@ Route::prefix('{role}')
                 Route::get('course-content', 'index')->name('contents.index');
                 Route::get('course-content/create', 'create')->name('contents.create');
                 Route::post('course-content', 'store')->name('contents.store');
+                Route::get('course-content/{module}/lessons/create', 'createLessons')->name('contents.lessons.create');
+                Route::post('course-content/{module}/lessons', 'storeLessons')->name('contents.lessons.store');
                 Route::get('course-content/{module}/edit', 'edit')->name('contents.edit');
                 Route::get('course-content/{module}/lessons/{lesson}/edit', 'edit')->name('contents.lessons.edit');
                 Route::put('course-content/{module}', 'update')->name('contents.update');
