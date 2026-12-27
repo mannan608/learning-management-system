@@ -24,7 +24,7 @@
 
 <form
     action="{{ $isEdit
-        ? role_route('role.resources.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson])
+        ? role_route('role.resources.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson, 'resource' => $resources->first()])
         : role_route('role.resources.store', ['course' => $course, 'module' => $module, 'lesson' => $lesson]) }}"
     method="POST"
     enctype="multipart/form-data"
@@ -141,6 +141,7 @@
                         </div>
                     </div>
 
+                    @unless ($isEdit)
                     <button
                         type="button"
                         @click="removeResource(index)"
@@ -150,6 +151,7 @@
                         <iconify-icon icon="lucide:trash-2" class="text-sm"></iconify-icon>
                         <span class="hidden sm:inline">Remove</span>
                     </button>
+                    @endunless
                 </div>
 
                 {{-- Card Body --}}
@@ -342,6 +344,7 @@
     {{-- Sticky Bottom Action Bar --}}
     <div class="sticky bottom-4 z-20 rounded-2xl border border-slate-200/80 bg-white/90 p-3 shadow-lg shadow-slate-900/5 backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/90">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            @unless ($isEdit)
             <button
                 type="button"
                 @click="addResource()"
@@ -350,6 +353,7 @@
                 <iconify-icon icon="lucide:plus-circle" class="text-base"></iconify-icon>
                 Add Another Resource
             </button>
+            @endunless
 
             <button
                 type="submit"

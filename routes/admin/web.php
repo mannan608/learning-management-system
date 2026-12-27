@@ -120,10 +120,10 @@ Route::prefix('{role}')
                 Route::post('/', 'store')->name('store');
 
                 // Edit resources
-                Route::get('/edit', 'edit')->name('edit');
+                  Route::get('/{resource}/edit', 'edit')->name('edit');
 
                 // Update resources
-                Route::put('/', 'update')->name('update');
+                  Route::put('/{resource}', 'update')->name('update');
 
                 // Delete individual resource
                 Route::delete('/{resource}', 'destroy')->name('destroy');

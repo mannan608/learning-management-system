@@ -139,13 +139,13 @@ class ContentLessonResourceController extends Controller
         string $role,
         Course $course,
         CourseModule $module,
-        CourseModuleLesson $lesson
+        CourseModuleLesson $lesson,
+        CourseContentLessonResource $resource
     ): View {
         $this->validateContext($course, $module, $lesson);
+        abort_unless((int) $resource->lesson_id === (int) $lesson->id, 404);
 
-        $resources = $lesson->contentResources()
-            ->ordered()
-            ->get();
+        $resources = collect([$resource]);
 
         return view(
             'backend.pages.course-module.content-module.resources.create',
@@ -164,11 +164,19 @@ class ContentLessonResourceController extends Controller
         Request $request,
         Course $course,
         CourseModule $module,
-        CourseModuleLesson $lesson
+        CourseModuleLesson $lesson,
+        CourseContentLessonResource $resource
     ): RedirectResponse {
         $this->validateContext($course, $module, $lesson);
+        abort_unless((int) $resource->lesson_id === (int) $lesson->id, 404);
 
         $validated = $this->validateResources($request, true);
+
+        if (count($validated['resources']) !== 1 || (int) ($validated['resources'][0]['id'] ?? 0) !== (int) $resource->id) {
+            throw ValidationException::withMessages([
+                'resources' => 'Only the selected resource can be updated.',
+            ]);
+        }
 
         $uploadedFiles = [];
         $oldFiles = [];
@@ -178,34 +186,19 @@ class ContentLessonResourceController extends Controller
             DB::transaction(function () use (
                 $validated,
                 $lesson,
+                $resource,
                 &$uploadedFiles,
                 &$oldFiles
             ) {
 
                 foreach ($validated['resources'] as $index => $item) {
-
-                    $resource = null;
-
-                    if (!empty($item['id'])) {
-
-                        $resource = $lesson->contentResources()
-                            ->whereKey($item['id'])
-                            ->first();
-
-                        if (!$resource) {
-                            throw ValidationException::withMessages([
-                                "resources.$index.id" =>
-                                    'Invalid resource selected.',
-                            ]);
-                        }
-                    }
-
                     $data = $this->prepareResourceData(
                         $item,
                         $index,
                         $uploadedFiles,
                         $resource
                     );
+                    $data['order'] = $resource->order;
 
                     if ($resource) {
 
@@ -219,9 +212,6 @@ class ContentLessonResourceController extends Controller
 
                         $resource->update($data);
 
-                    } else {
-
-                        $lesson->contentResources()->create($data);
                     }
                 }
 
