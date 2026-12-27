@@ -196,7 +196,7 @@
 
                                         <td class="px-5 py-3 text-right">
                                             <div class="inline-flex items-center gap-1">
-                                                <a href="{{ role_route('role.courses.quizzes.edit', ['course' => $course, 'module' => $module]) }}"
+                                                <a href="{{ role_route('role.courses.quizzes.lessons.edit', ['course' => $course, 'module' => $module, 'lesson' => $lesson]) }}"
                                                     class="inline-flex items-center justify-center rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">
                                                     Edit
                                                 </a>

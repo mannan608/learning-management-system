@@ -4,10 +4,13 @@
 
     @php
         $isEdit = isset($module) && $module->exists;
+        $isLessonEdit = isset($lesson);
 
-        $action = $isEdit
+        $action = $isLessonEdit
+            ? role_route('role.courses.contents.lessons.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson])
+            : ($isEdit
             ? role_route('role.courses.contents.update', ['course' => $course, 'module' => $module])
-            : role_route('role.courses.contents.store', ['course' => $course]);
+            : role_route('role.courses.contents.store', ['course' => $course]));
 
         $initialLessons = old('lessons', $isEdit
             ? $module->lessons->map(fn ($lesson) => ['id' => $lesson->id, 'title' => $lesson->title])->values()->all()
@@ -26,7 +29,7 @@
             {{-- Page Header --}}
             <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                 <h1 class="text-xl font-semibold text-slate-900 dark:text-white">
-                    {{ $isEdit ? 'Edit Content Module' : 'Create Content Module' }}
+                    {{ $isLessonEdit ? 'Edit Lesson' : ($isEdit ? 'Edit Content Module' : 'Create Content Module') }}
                 </h1>
 
                 <p class="mt-1 text-sm text-slate-500">
@@ -42,6 +45,9 @@
             <div x-data="courseModuleBuilder(@js($initialLessons))"
                 class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
 
+                @if ($isLessonEdit)
+                    <input type="hidden" name="title" value="{{ $module->title }}">
+                @else
                 {{-- Module Name --}}
                 <div class="mb-6">
                     <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -59,6 +65,7 @@
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
+                @endif
 
                 {{-- Lessons Header --}}
                 <div class="mb-4 flex items-center justify-between">
@@ -116,11 +123,13 @@
                                     </span>
                                 </div>
 
+                                @unless ($isLessonEdit)
                                 <button type="button"
                                     @click="removeLesson(lesson._key)"
                                     class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">
                                     Remove
                                 </button>
+                                @endunless
 
                             </div>
 
@@ -148,6 +157,7 @@
                 </div>
 
                 {{-- Add Lesson Button --}}
+                @unless ($isLessonEdit)
                 <div x-show="lessons.length > 0" class="mt-5">
 
                     <button type="button"
@@ -157,6 +167,7 @@
                     </button>
 
                 </div>
+                @endunless
 
                 {{-- Validation --}}
                 @error('lessons')
@@ -179,7 +190,7 @@
 
                     <button type="submit"
                         class="rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-                        {{ $isEdit ? 'Update Module' : 'Save Module' }}
+                        {{ $isLessonEdit ? 'Update Lesson' : ($isEdit ? 'Update Module' : 'Save Module') }}
                     </button>
 
                 </div>

@@ -86,7 +86,9 @@ Route::prefix('{role}')
                 Route::get('course-content/create', 'create')->name('contents.create');
                 Route::post('course-content', 'store')->name('contents.store');
                 Route::get('course-content/{module}/edit', 'edit')->name('contents.edit');
+                Route::get('course-content/{module}/lessons/{lesson}/edit', 'edit')->name('contents.lessons.edit');
                 Route::put('course-content/{module}', 'update')->name('contents.update');
+                Route::put('course-content/{module}/lessons/{lesson}', 'update')->name('contents.lessons.update');
                 Route::delete('course-content/{module}', 'destroy')->name('contents.destroy');
                 Route::delete('course-content/{module}/lessons/{lesson}', 'destroyLesson')->name('contents.lessons.destroy');
             });
@@ -100,7 +102,9 @@ Route::prefix('{role}')
                 Route::get('course-quiz/create', 'create')->name('quizzes.create');
                 Route::post('course-quiz', 'store')->name('quizzes.store');
                 Route::get('course-quiz/{module}/edit', 'edit')->name('quizzes.edit');
+                Route::get('course-quiz/{module}/lessons/{lesson}/edit', 'edit')->name('quizzes.lessons.edit');
                 Route::put('course-quiz/{module}', 'update')->name('quizzes.update');
+                Route::put('course-quiz/{module}/lessons/{lesson}', 'update')->name('quizzes.lessons.update');
                 Route::delete('course-quiz/{module}', 'destroy')->name('quizzes.destroy');
                 Route::delete('course-quiz/{module}/lessons/{lesson}', 'destroyLesson')->name('quizzes.lessons.destroy');
             });

@@ -42,19 +42,34 @@ class ContentModuleController extends Controller
             ->with('success', 'Content module created successfully.');
     }
 
-    public function edit(string $role, Course $course, CourseModule $module): View
+    public function edit(string $role, Course $course, CourseModule $module, ?CourseModuleLesson $lesson = null): View
     {
         request()->user()->can('module.manage') || abort(403);
 
         abort_unless($module->course_id === $course->id && $module->isContent(), 404);
-        $module->load('lessons');
+        if ($lesson) {
+            abort_unless($lesson->module_id === $module->id, 404);
+            $module->setRelation('lessons', collect([$lesson]));
+        } else {
+            $module->load('lessons');
+        }
 
-        return view('backend.pages.course-module.content-module.create', compact('course', 'module'));
+        return view('backend.pages.course-module.content-module.create', compact('course', 'module', 'lesson'));
     }
 
-    public function update(string $role, UpdateCourseModuleRequest $request, Course $course, CourseModule $module): RedirectResponse
+    public function update(string $role, UpdateCourseModuleRequest $request, Course $course, CourseModule $module, ?CourseModuleLesson $lesson = null): RedirectResponse
     {
         abort_unless($module->course_id === $course->id && $module->isContent(), 404);
+
+        if ($lesson) {
+            abort_unless($lesson->module_id === $module->id, 404);
+            $lessonData = $request->validate(['lessons.0.title' => ['required', 'string', 'max:255']]);
+            $lesson->update(['title' => $lessonData['lessons'][0]['title']]);
+
+            return redirect()
+                ->to(role_route('role.courses.contents.index', ['course' => $course]))
+                ->with('success', 'Lesson updated successfully.');
+        }
 
         $this->modules->save($course, CourseModule::TYPE_CONTENT, $request->validated(), $module);
 
@@ -88,4 +103,5 @@ class ContentModuleController extends Controller
             ->to(role_route('role.courses.contents.index', ['course' => $course]))
             ->with('success', 'Lesson deleted successfully.');
     }
+
 }
