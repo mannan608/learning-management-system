@@ -5,7 +5,6 @@ namespace App\Models\Course;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CourseContentLessonResource extends Model
 {
@@ -23,7 +22,6 @@ class CourseContentLessonResource extends Model
         'original_file_name',
         'mime_type',
         'file_size',
-        'options',
         'is_downloadable',
         'is_document_submission',
         'order',
@@ -40,7 +38,6 @@ class CourseContentLessonResource extends Model
     protected $casts = [
         'lesson_id' => 'integer',
         'file_size' => 'integer',
-        'options' => 'array',
         'is_downloadable' => 'boolean',
         'is_document_submission' => 'boolean',
         'order' => 'integer',
@@ -52,7 +49,6 @@ class CourseContentLessonResource extends Model
     |--------------------------------------------------------------------------
     */
 
-    public const TYPE_TEXT = 'text';
     public const TYPE_LINK = 'link';
     public const TYPE_FILE = 'file';
     public const TYPE_CONTENT = 'content';
@@ -73,7 +69,6 @@ class CourseContentLessonResource extends Model
             'lesson_id'
         );
     }
- 
 
     /*
     |--------------------------------------------------------------------------
@@ -117,12 +112,9 @@ class CourseContentLessonResource extends Model
         return $this->type === self::TYPE_CONTENT;
     }
 
-  
-
     public static function types(): array
     {
         return [
-            self::TYPE_TEXT => 'Text',
             self::TYPE_LINK => 'Link',
             self::TYPE_FILE => 'File (PDF / DOC)',
             self::TYPE_CONTENT => 'Content',

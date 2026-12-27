@@ -16,7 +16,7 @@ return new class extends Migration
                 ->constrained('course_module_lessons')
                 ->cascadeOnDelete();
 
-            // text, link, file, content, checkbox, radio
+            // link, file, content
             $table->string('type', 30);
 
             // Common field information

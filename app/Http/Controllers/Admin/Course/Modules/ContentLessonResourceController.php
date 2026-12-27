@@ -1,22 +1,30 @@
 <?php
 
-namespace App\Http\Controllers\Course;
+namespace App\Http\Controllers\Admin\Course\Modules;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course\Course;
+use App\Models\Course\CourseContentLessonResource;
 use App\Models\Course\CourseModule;
 use App\Models\Course\CourseModuleLesson;
-use App\Models\Course\CourseContentLessonResource;
+use App\Traits\HandlesFiles;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Throwable;
 
 class ContentLessonResourceController extends Controller
 {
+    use HandlesFiles;
+
+    private const FILE_DIRECTORY = 'course-content-resources';
+
+    private const PRIVATE_DISK = 'local';
+
     /*
     |--------------------------------------------------------------------------
     | Resource List
@@ -24,17 +32,19 @@ class ContentLessonResourceController extends Controller
     */
 
     public function index(
+        string $role,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson
-    ) {
+    ): View {
         $this->validateContext($course, $module, $lesson);
 
         $resources = $lesson->contentResources()
             ->ordered()
             ->get();
 
-        return view('backend.pages.courses-module.content-module.resources.index',
+        return view(
+            'backend.pages.course-module.content-module.resources.index',
             compact('course', 'module', 'lesson', 'resources')
         );
     }
@@ -46,13 +56,15 @@ class ContentLessonResourceController extends Controller
     */
 
     public function create(
+        string $role,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson
-    ) {
+    ): View {
         $this->validateContext($course, $module, $lesson);
 
-        return view('backend.pages.courses-module.content-module.resources.create',
+        return view(
+            'backend.pages.course-module.content-module.resources.create',
             compact('course', 'module', 'lesson')
         );
     }
@@ -64,11 +76,12 @@ class ContentLessonResourceController extends Controller
     */
 
     public function store(
+        string $role,
         Request $request,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson
-    ) {
+    ): RedirectResponse {
         $this->validateContext($course, $module, $lesson);
 
         $validated = $this->validateResources($request);
@@ -88,7 +101,6 @@ class ContentLessonResourceController extends Controller
                     $data = $this->prepareResourceData(
                         $item,
                         $index,
-                        $lesson,
                         $uploadedFiles
                     );
 
@@ -99,10 +111,7 @@ class ContentLessonResourceController extends Controller
 
         } catch (Throwable $e) {
 
-            // Remove files if database saving fails.
-            foreach ($uploadedFiles as $path) {
-                Storage::disk('local')->delete($path);
-            }
+            $this->deleteUploadedFiles($uploadedFiles);
 
             report($e);
 
@@ -112,11 +121,11 @@ class ContentLessonResourceController extends Controller
         }
 
         return redirect()
-            ->route('backend.pages.courses-module.content-module.resources.index', [
+            ->to(role_route('role.resources.index', [
                 'course' => $course,
                 'module' => $module,
                 'lesson' => $lesson,
-            ])
+            ]))
             ->with('success', 'Lesson resources created successfully.');
     }
 
@@ -127,10 +136,11 @@ class ContentLessonResourceController extends Controller
     */
 
     public function edit(
+        string $role,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson
-    ) {
+    ): View {
         $this->validateContext($course, $module, $lesson);
 
         $resources = $lesson->contentResources()
@@ -138,7 +148,7 @@ class ContentLessonResourceController extends Controller
             ->get();
 
         return view(
-            'backend.pages.courses-module.content-module.resources.create',
+            'backend.pages.course-module.content-module.resources.create',
             compact('course', 'module', 'lesson', 'resources')
         );
     }
@@ -150,11 +160,12 @@ class ContentLessonResourceController extends Controller
     */
 
     public function update(
+        string $role,
         Request $request,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson
-    ) {
+    ): RedirectResponse {
         $this->validateContext($course, $module, $lesson);
 
         $validated = $this->validateResources($request, true);
@@ -192,24 +203,18 @@ class ContentLessonResourceController extends Controller
                     $data = $this->prepareResourceData(
                         $item,
                         $index,
-                        $lesson,
                         $uploadedFiles,
                         $resource
                     );
 
-                    // Keep the existing file if no replacement was uploaded.
                     if ($resource) {
 
-                        $oldPath = $resource->file_path;
-
+                        // Track the previous file when it is replaced or removed.
                         if (
-                            $oldPath &&
-                            (
-                                !empty($item['file']) ||
-                                $resource->type !== ($item['type'] ?? null)
-                            )
+                            $resource->file_path &&
+                            $resource->file_path !== ($data['file_path'] ?? null)
                         ) {
-                            $oldFiles[] = $oldPath;
+                            $oldFiles[] = $resource->file_path;
                         }
 
                         $resource->update($data);
@@ -222,16 +227,14 @@ class ContentLessonResourceController extends Controller
 
             });
 
-            // Delete replaced files only after successful database commit.
+            // Delete replaced files only after a successful commit.
             foreach (array_unique($oldFiles) as $path) {
-                Storage::disk('local')->delete($path);
+                $this->deleteFile($path, self::PRIVATE_DISK);
             }
 
         } catch (Throwable $e) {
 
-            foreach ($uploadedFiles as $path) {
-                Storage::disk('local')->delete($path);
-            }
+            $this->deleteUploadedFiles($uploadedFiles);
 
             report($e);
 
@@ -245,11 +248,11 @@ class ContentLessonResourceController extends Controller
         }
 
         return redirect()
-            ->route('backend.pages.courses-module.content-module.resources.index', [
+            ->to(role_route('role.resources.index', [
                 'course' => $course,
                 'module' => $module,
                 'lesson' => $lesson,
-            ])
+            ]))
             ->with('success', 'Lesson resources updated successfully.');
     }
 
@@ -260,27 +263,26 @@ class ContentLessonResourceController extends Controller
     */
 
     public function destroy(
+        string $role,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson,
         CourseContentLessonResource $resource
-    ) {
+    ): RedirectResponse {
         $this->validateContext($course, $module, $lesson);
 
         // Ensure the resource belongs to this lesson.
         abort_unless(
-            $resource->lesson_id === $lesson->id,
+            (int) $resource->lesson_id === (int) $lesson->id,
             404
         );
 
         $filePath = $resource->file_path;
 
-        DB::transaction(function () use ($resource) {
-            $resource->delete();
-        });
+        $resource->delete();
 
         if ($filePath) {
-            Storage::disk('local')->delete($filePath);
+            $this->deleteFile($filePath, self::PRIVATE_DISK);
         }
 
         return back()->with(
@@ -300,7 +302,6 @@ class ContentLessonResourceController extends Controller
         CourseModule $module,
         CourseModuleLesson $lesson
     ): void {
-
         abort_unless(
             (int) $module->course_id === (int) $course->id,
             404
@@ -328,7 +329,6 @@ class ContentLessonResourceController extends Controller
         Request $request,
         bool $isUpdate = false
     ): array {
-
         $resourceTypes = array_keys(
             CourseContentLessonResource::types()
         );
@@ -379,8 +379,6 @@ class ContentLessonResourceController extends Controller
                 'nullable',
                 'boolean',
             ],
-
-            
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -394,7 +392,10 @@ class ContentLessonResourceController extends Controller
 
                 $type = $item['type'] ?? null;
 
-                if ($type === 'link' && empty($item['url'])) {
+                if (
+                    $type === CourseContentLessonResource::TYPE_LINK &&
+                    empty($item['url'])
+                ) {
                     $validator->errors()->add(
                         "resources.$index.url",
                         'Please provide a valid resource URL.'
@@ -402,7 +403,7 @@ class ContentLessonResourceController extends Controller
                 }
 
                 if (
-                    in_array($type, ['text', 'content', 'checkbox', 'radio']) &&
+                    $type === CourseContentLessonResource::TYPE_CONTENT &&
                     empty($item['content'])
                 ) {
                     $validator->errors()->add(
@@ -411,7 +412,7 @@ class ContentLessonResourceController extends Controller
                     );
                 }
 
-                if ($type === 'file') {
+                if ($type === CourseContentLessonResource::TYPE_FILE) {
 
                     $hasNewFile = $request->hasFile(
                         "resources.$index.file"
@@ -426,7 +427,7 @@ class ContentLessonResourceController extends Controller
                             ->first();
 
                         $hasExistingFile = $existing
-                            && $existing->type === 'file'
+                            && $existing->type === CourseContentLessonResource::TYPE_FILE
                             && !empty($existing->file_path);
                     }
 
@@ -453,78 +454,47 @@ class ContentLessonResourceController extends Controller
     private function prepareResourceData(
         array $item,
         int $index,
-        CourseModuleLesson $lesson,
         array &$uploadedFiles,
         ?CourseContentLessonResource $existing = null
     ): array {
-
         $type = $item['type'];
+        $isFile = $type === CourseContentLessonResource::TYPE_FILE;
 
         $data = [
             'type' => $type,
             'title' => $item['title'],
 
-            'url' => $type === 'link'
+            'url' => $type === CourseContentLessonResource::TYPE_LINK
                 ? ($item['url'] ?? null)
                 : null,
 
-            'content' => in_array(
-                $type,
-                ['text', 'content', 'checkbox', 'radio']
-            )
+            'content' => $type === CourseContentLessonResource::TYPE_CONTENT
                 ? ($item['content'] ?? null)
                 : null,
 
-            'is_downloadable' => $type === 'file'
+            // The download / submission flags only apply to file resources.
+            'is_downloadable' => $isFile
                 ? (bool) ($item['is_downloadable'] ?? false)
                 : false,
 
-            'is_document_submission' => $type === 'file'
+            'is_document_submission' => $isFile
                 ? (bool) ($item['is_document_submission'] ?? false)
                 : false,
-
-           
 
             'order' => $index + 1,
             'status' => CourseContentLessonResource::STATUS_ACTIVE,
         ];
 
-        // Submission configuration is only saved for file resources.
-        if (
-            $type === 'file' &&
-            $data['is_document_submission']
-        ) {
+        if ($isFile) {
 
-            $extensions = array_filter(
-                array_map(
-                    'strtolower',
-                    array_map(
-                        'trim',
-                        explode(',', $item['allowed_extensions'] ?? 'pdf,doc,docx')
-                    )
-                )
-            );
-
-           
-        }
-
-        // Upload or preserve file.
-        if ($type === 'file') {
-
-            $file = request()->file("resources.$index.file");
+            $file = $item['file'] ?? null;
 
             if ($file) {
 
-                $path = $file->store(
-                    'course-content-resources',
-                    'local'
+                $path = $this->uploadPrivateFile(
+                    $file,
+                    self::FILE_DIRECTORY
                 );
-
-                if (!$path) {
-                    throw new \RuntimeException(
-                        'Unable to upload resource file.'
-                    );
-                }
 
                 $uploadedFiles[] = $path;
 
@@ -550,5 +520,18 @@ class ContentLessonResourceController extends Controller
         }
 
         return $data;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    private function deleteUploadedFiles(array $paths): void
+    {
+        foreach ($paths as $path) {
+            $this->deleteFile($path, self::PRIVATE_DISK);
+        }
     }
 }

@@ -1,19 +1,39 @@
-
 @extends('backend.layouts.app')
 
 @section('content')
 
+@php
+    $isEdit = isset($resources);
+
+    $initialResources = $isEdit
+        ? $resources->map(fn ($resource) => [
+            'uid' => 'r-' . $resource->id,
+            'id' => $resource->id,
+            'type' => $resource->type,
+            'title' => $resource->title ?? '',
+            'url' => $resource->url ?? '',
+            'content' => $resource->content ?? '',
+            'is_downloadable' => (bool) $resource->is_downloadable,
+            'is_document_submission' => (bool) $resource->is_document_submission,
+            'has_existing_file' => $resource->isFile() && ! empty($resource->file_path),
+            'file_name' => $resource->original_file_name,
+        ])->values()->all()
+        : [];
+@endphp
+
 <form
-    action="{{ role_route('role.resources.store', [
-        'course' => $course,
-        'module' => $module,
-        'lesson' => $lesson,
-    ]) }}"
+    action="{{ $isEdit
+        ? role_route('role.resources.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson])
+        : role_route('role.resources.store', ['course' => $course, 'module' => $module, 'lesson' => $lesson]) }}"
     method="POST"
     enctype="multipart/form-data"
-    x-data="lessonResourceBuilder()"
+    x-data="lessonResourceBuilder(@js($initialResources))"
 >
     @csrf
+
+    @if ($isEdit)
+        @method('PUT')
+    @endif
 
     <div class="mx-auto max-w-5xl space-y-6">
 
@@ -36,7 +56,7 @@
                     </h1>
 
                     <p class="mt-1 text-sm text-slate-500">
-                        Add links, documents, learning content and interactive fields.
+                        Add links, documents and learning content.
                     </p>
                 </div>
 
@@ -49,10 +69,22 @@
 
         </div>
 
+        {{-- Validation Errors --}}
+        @if ($errors->any())
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
+                <p class="mb-1 font-semibold">Please fix the following:</p>
+                <ul class="list-disc space-y-0.5 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         {{-- Resource List --}}
         <div class="space-y-5">
 
-            <template x-for="(resource, index) in resources" :key="resource.id">
+            <template x-for="(resource, index) in resources" :key="resource.uid">
 
                 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
@@ -79,7 +111,7 @@
 
                         <button
                             type="button"
-                            @click="removeResource(resource.id)"
+                            @click="removeResource(index)"
                             class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100"
                         >
                             <iconify-icon icon="lucide:trash-2"></iconify-icon>
@@ -89,6 +121,8 @@
                     </div>
 
                     <div class="space-y-5 p-5">
+
+                        <input type="hidden" :name="`resources[${index}][id]`" :value="resource.id ?? ''">
 
                         {{-- Type Selector --}}
                         <div>
@@ -105,10 +139,9 @@
                                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             >
                                 <option value="">Choose resource type</option>
-                                <option value="text">Text</option>
-                                <option value="link">Link</option>
-                                <option value="file">PDF / DOC File</option>
-                                <option value="content">Rich Text Content</option>
+                                <option value="link">Link (Page URL)</option>
+                                <option value="file">File (PDF / DOC / DOCX)</option>
+                                <option value="content">Content</option>
                             </select>
 
                         </div>
@@ -128,23 +161,6 @@
                                 placeholder="Enter resource title"
                                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             >
-
-                        </div>
-
-                        {{-- Text --}}
-                        <div x-show="resource.type === 'text'" x-cloak>
-
-                            <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Text Value
-                            </label>
-
-                            <textarea
-                                x-model="resource.content"
-                                :name="`resources[${index}][content]`"
-                                rows="3"
-                                placeholder="Enter your text..."
-                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                            ></textarea>
 
                         </div>
 
@@ -178,23 +194,27 @@
 
                             <div>
                                 <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                    Upload PDF / DOC / DOCX <span class="text-red-500">*</span>
+                                    Upload PDF / DOC / DOCX
+                                    <span class="text-red-500" x-show="! resource.has_existing_file">*</span>
                                 </label>
 
                                 <input
                                     type="file"
                                     :name="`resources[${index}][file]`"
-                                    :required="resource.type === 'file'"
+                                    :required="resource.type === 'file' && ! resource.has_existing_file"
                                     accept=".pdf,.doc,.docx"
                                     class="block w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 dark:border-slate-700 dark:bg-slate-800"
                                 >
 
-                                <p class="mt-1 text-xs text-slate-400">
-                                    Maximum file size should be configured on the server.
+                                <p class="mt-1 text-xs text-slate-400"
+                                    x-show="resource.has_existing_file">
+                                    Current file:
+                                    <span class="font-medium text-slate-500" x-text="resource.file_name"></span>.
+                                    Upload a new file to replace it.
                                 </p>
                             </div>
 
-                            {{-- Permissions --}}
+                            {{-- Student Permissions --}}
                             <div class="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70">
 
                                 <h4 class="mb-3 text-sm font-bold text-slate-700 dark:text-white">
@@ -204,79 +224,64 @@
                                 <div class="grid gap-3 sm:grid-cols-2">
 
                                     <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-
-                                        <input
-                                            type="hidden"
+                                        <input type="hidden"
                                             :name="`resources[${index}][is_downloadable]`"
-                                            value="0"
-                                        >
+                                            :value="resource.is_downloadable ? 1 : 0">
 
-                                        <input
-                                            type="checkbox"
+                                        <input type="checkbox"
                                             x-model="resource.is_downloadable"
-                                            :name="`resources[${index}][is_downloadable]`"
-                                            value="1"
-                                            class="mt-1 rounded text-brand-600"
-                                        >
+                                            class="mt-1 rounded text-brand-600">
 
                                         <span>
                                             <span class="block text-sm font-semibold text-slate-700 dark:text-white">
                                                 Downloadable
                                             </span>
                                             <span class="text-xs text-slate-500">
-                                                Allow students to download.
+                                                Allow students to download this file.
                                             </span>
                                         </span>
-
                                     </label>
+
+                                    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                                        <input type="hidden"
+                                            :name="`resources[${index}][is_document_submission]`"
+                                            :value="resource.is_document_submission ? 1 : 0">
+
+                                        <input type="checkbox"
+                                            x-model="resource.is_document_submission"
+                                            class="mt-1 rounded text-brand-600">
+
+                                        <span>
+                                            <span class="block text-sm font-semibold text-slate-700 dark:text-white">
+                                                Submittable
+                                            </span>
+                                            <span class="text-xs text-slate-500">
+                                                Allow students to submit a document.
+                                            </span>
+                                        </span>
+                                    </label>
+
                                 </div>
 
                             </div>
 
                         </div>
 
-                        {{-- Rich Content --}}
+                        {{-- Content --}}
                         <div x-show="resource.type === 'content'" x-cloak>
 
                             <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Learning Content
+                                Learning Content <span class="text-red-500">*</span>
                             </label>
 
                             <textarea
                                 x-model="resource.content"
                                 :name="`resources[${index}][content]`"
+                                :required="resource.type === 'content'"
                                 rows="7"
                                 placeholder="Write learning instructions, notes or explanations..."
                                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                             ></textarea>
-
-                            <p class="mt-1 text-xs text-slate-400">
-                                You can replace this textarea with your existing CKEditor integration.
-                            </p>
-
-                        </div>
-
-                        {{-- Checkbox / Radio --}}
-                        <div
-                            x-show="resource.type === 'checkbox' || resource.type === 'radio'"
-                            x-cloak
-                        >
-
-                            <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Field Label
-                            </label>
-
-                            <input
-                                type="text"
-                                x-model="resource.content"
-                                :name="`resources[${index}][content]`"
-                                placeholder="Enter checkbox or radio label"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                            >
-
-                            <p class="mt-2 text-xs text-slate-500">
-                                These fields can be used for student acknowledgement or selection.
-                            </p>
 
                         </div>
 
@@ -302,7 +307,7 @@
         <div class="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row dark:border-slate-800">
 
             <a
-                href="{{ url()->previous() }}"
+                href="{{ role_route('role.resources.index', ['course' => $course, 'module' => $module, 'lesson' => $lesson]) }}"
                 class="rounded-xl border border-slate-300 px-6 py-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
             >
                 Cancel
@@ -313,7 +318,7 @@
                 :disabled="resources.length === 0"
                 class="rounded-xl bg-brand-600 px-7 py-3 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-50"
             >
-                Save Lesson Resources
+                {{ $isEdit ? 'Update Lesson Resources' : 'Save Lesson Resources' }}
             </button>
 
         </div>
@@ -326,27 +331,28 @@
 
 @push('scripts')
 <script>
-    function lessonResourceBuilder() {
+    function lessonResourceBuilder(initial = []) {
         return {
-            resources: [],
-            nextId: 1,
+            resources: initial,
+            nextId: initial.length + 1,
 
             addResource() {
                 this.resources.push({
-                    id: this.nextId++,
+                    uid: 'new-' + this.nextId++,
+                    id: null,
                     type: '',
                     title: '',
                     url: '',
                     content: '',
                     is_downloadable: false,
                     is_document_submission: false,
+                    has_existing_file: false,
+                    file_name: null,
                 });
             },
 
-            removeResource(id) {
-                this.resources = this.resources.filter(
-                    resource => resource.id !== id
-                );
+            removeResource(index) {
+                this.resources.splice(index, 1);
             },
 
             changeType(resource) {
