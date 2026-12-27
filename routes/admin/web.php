@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Course\ContentLessonResourceController;
 use App\Http\Controllers\Frontend\ContactController;
 use App\SEO\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
@@ -102,6 +103,30 @@ Route::prefix('{role}')
                 Route::put('course-quiz/{module}', 'update')->name('quizzes.update');
                 Route::delete('course-quiz/{module}', 'destroy')->name('quizzes.destroy');
                 Route::delete('course-quiz/{module}/lessons/{lesson}', 'destroyLesson')->name('quizzes.lessons.destroy');
+            });
+
+        Route::prefix('courses/{course}/modules/{module}/lessons/{lesson}/resources')
+            ->name('resources.')
+            ->controller(ContentLessonResourceController::class)
+            ->group(function () {
+
+                // Display resource list
+                Route::get('/', 'index')->name('index');
+
+                // Create resource builder
+                Route::get('/create', 'create')->name('create');
+
+                // Save multiple resources
+                Route::post('/', 'store')->name('store');
+
+                // Edit resources
+                Route::get('/edit', 'edit')->name('edit');
+
+                // Update resources
+                Route::put('/', 'update')->name('update');
+
+                // Delete individual resource
+                Route::delete('/{resource}', 'destroy')->name('destroy');
             });
 
         Route::resource('pages', PageController::class);

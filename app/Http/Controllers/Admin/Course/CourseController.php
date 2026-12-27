@@ -63,7 +63,7 @@ class CourseController extends Controller
             'contentModules.lessons',
             'quizModules.lessons',
             'documents',
-            'slots.trainingCenter' => fn ($query) => $query->orderBy('training_date'),
+            'slots',
             'permissionRoles',
         ]);
 

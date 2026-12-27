@@ -5,6 +5,7 @@ namespace App\Models\Course;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CourseModuleLesson extends Model
 {
@@ -44,4 +45,12 @@ class CourseModuleLesson extends Model
     {
         return $query->orderBy('order');
     }
+
+    public function contentResources(): HasMany
+{
+    return $this->hasMany(
+        CourseContentLessonResource::class,
+        'lesson_id'
+    )->orderBy('order');
+}
 }
