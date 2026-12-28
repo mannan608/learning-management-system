@@ -213,7 +213,7 @@
 
         {{-- Preview modal --}}
         <div x-cloak x-show="previewOpen" x-transition.opacity
-            class="fixed inset-0 z-[110] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="preview-title">
+            class="fixed inset-0 z-[99999] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="preview-title">
             <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" @click="closePreview()"></div>
             <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
                 <div x-show="previewOpen" x-transition
@@ -261,7 +261,7 @@
 
         {{-- Delete confirmation --}}
         <div x-cloak x-show="deleteOpen" x-transition.opacity
-            class="fixed inset-0 z-[120] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="delete-modal-title">
+            class="fixed inset-0 z-[99999] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="delete-modal-title">
             <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeDelete()"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div x-show="deleteOpen" x-transition

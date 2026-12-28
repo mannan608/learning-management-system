@@ -135,10 +135,6 @@ class CourseController extends Controller
 
         $file = $request->file('document');
 
-        $originalName = $file->getClientOriginalName();
-        $extension = $file->getClientOriginalExtension();
-        $size = $file->getSize();
-
         $path = $this->uploadFile($file, 'documents/courses/' . $course->id);
 
         $course->documents()->create([
