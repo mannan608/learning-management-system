@@ -14,7 +14,8 @@ return new class extends Migration
             $table->foreignId('quiz_id')->constrained()->cascadeOnDelete();
 
             $table->text('question_text');
-            $table->enum('type', ['single', 'multiple'])->default('single');
+             $table->enum('type', ['single_choice', 'multiple_choice', 'true_false'])->default('single_choice');
+            $table->text('explanation')->nullable();
             $table->unsignedInteger('points')->default(1);
             $table->unsignedInteger('order')->default(0);
 

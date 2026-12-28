@@ -25,6 +25,11 @@ return new class extends Migration
             $table->unsignedSmallInteger('time_limit_minutes')->nullable();
 
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
+
+            $table->boolean('shuffle_questions')->default(false);
+            $table->boolean('show_correct_answers')->default(true);
+            $table->boolean('show_explanation')->default(true);
+
             $table->timestamp('published_at')->nullable();
 
             $table->timestamps();

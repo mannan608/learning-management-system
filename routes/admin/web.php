@@ -15,6 +15,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\Quiz\QuestionController;
+use App\Http\Controllers\Admin\Quiz\QuizController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubscriberController;
@@ -96,6 +98,7 @@ Route::prefix('{role}')
                 Route::delete('course-content/{module}/lessons/{lesson}', 'destroyLesson')->name('contents.lessons.destroy');
             });
 
+
         // Quiz Modules
         Route::prefix('courses/{course}')
             ->name('courses.')
@@ -143,6 +146,47 @@ Route::prefix('{role}')
 
                 // Delete individual resource
                 Route::delete('/{resource}', 'destroy')->name('destroy');
+            });
+
+
+        // Quiz Management
+        Route::prefix('quizzes')
+            ->name('quizzes.')
+            ->controller(QuizController::class)
+            ->group(function () {
+
+                // Quiz CRUD
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{quiz}', 'show')->name('show');
+                Route::get('/{quiz}/edit', 'edit')->name('edit');
+                Route::put('/{quiz}', 'update')->name('update');
+                Route::delete('/{quiz}', 'destroy')->name('destroy');
+
+                // Quiz Status Management
+                Route::post('/{quiz}/publish', 'publish')->name('publish');
+                Route::post('/{quiz}/archive', 'archive')->name('archive');
+            });
+
+
+        // Question Management (Nested under Quiz)
+        Route::prefix('quizzes/{quiz}/questions')
+            ->name('quizzes.questions.')
+            ->controller(QuestionController::class)
+            ->group(function () {
+
+                // Display questions
+                Route::get('/', 'index')->name('index');
+                // Create question
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                // Edit question
+                Route::get('/{question}/edit', 'edit')->name('edit');
+                // Update question
+                Route::put('/{question}', 'update')->name('update');
+                // Delete question
+                Route::delete('/{question}', 'destroy')->name('destroy');
             });
 
         Route::resource('pages', PageController::class);

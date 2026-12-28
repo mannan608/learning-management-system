@@ -7,6 +7,38 @@
      })"
      class="mx-auto max-w-7xl space-y-6 pb-12">
 
+@if (session('success'))
+    <div x-data="{ show: true, timer: null }"
+         x-init="timer = setTimeout(() => show = false, 3500)"
+         @mouseenter="clearTimeout(timer)"
+         @mouseleave="timer = setTimeout(() => show = false, 1500)"
+         x-show="show"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-1"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-1">
+        <x-ui.alert variant="success" title="" :message="session('success')" />
+    </div>
+@endif
+
+@if (session('error'))
+    <div x-data="{ show: true, timer: null }"
+         x-init="timer = setTimeout(() => show = false, 4000)"
+         @mouseenter="clearTimeout(timer)"
+         @mouseleave="timer = setTimeout(() => show = false, 1500)"
+         x-show="show"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-1"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-1">
+        <x-ui.alert variant="error" title="" :message="session('error')" />
+    </div>
+@endif
+
     {{-- Top Navigation & Page Header --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="space-y-2">
