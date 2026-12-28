@@ -26,12 +26,12 @@
             @can('student.create')
                 <a href="{{ role_route('role.students.create') }}"
                     class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                    Add Student
+                    Enroll Students
                 </a>
             @endcan
         </div>
 
-        @include('backend.pages.LMS.enrollments.table', ['students' => $students])
+        @include('backend.pages.students.table', ['students' => $students])
 
         <div>
             {{ $students->links() }}
