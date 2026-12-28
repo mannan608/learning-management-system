@@ -114,7 +114,7 @@ Route::prefix('{role}')
                 Route::delete('course-quiz/{module}/lessons/{lesson}', 'destroyLesson')->name('quizzes.lessons.destroy');
 
                 // HTML page editor
-                Route::get('course-quiz/{module}/lessons/page', [QuizLessonPageController::class, 'edit'])
+                Route::get('course-quiz/{module}/lessons/{lesson}/page', [QuizLessonPageController::class, 'edit'])
                     ->name('lessons.page.edit');
 
                 Route::put('course-quiz/{module}/lessons/{lesson}/page', [QuizLessonPageController::class, 'update'])

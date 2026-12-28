@@ -22,7 +22,7 @@ class QuizLessonPageController extends Controller
         );
     }
 
-    public function edit(Course $course, CourseModule $module, CourseModuleLesson $lesson,string $role)
+    public function edit(string $role, Course $course, CourseModule $module, CourseModuleLesson $lesson)
     {
         $this->validateLesson($course, $module, $lesson);
 
@@ -38,6 +38,7 @@ class QuizLessonPageController extends Controller
 
     public function update(
         Request $request,
+        string $role,
         Course $course,
         CourseModule $module,
         CourseModuleLesson $lesson

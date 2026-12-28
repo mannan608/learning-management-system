@@ -25,7 +25,7 @@
 
     {{-- Lesson HTML editor --}}
     <form method="POST"
-          action="{{ route('role.courses.modules.lessons.quiz-page.update', [$course, $module, $lesson]) }}"
+          action="{{ role_route('role.courses.lessons.page.update', ['course' => $course, 'module' => $module, 'lesson' => $lesson]) }}"
           class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
 
         @csrf
