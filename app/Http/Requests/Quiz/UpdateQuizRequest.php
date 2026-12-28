@@ -2,28 +2,39 @@
 
 namespace App\Http\Requests\Quiz;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Quiz\Quiz;
 use Illuminate\Validation\Rule;
 
-class UpdateQuizRequest extends FormRequest
+class UpdateQuizRequest extends StoreQuizRequest
 {
-    public function authorize(): bool
-    {
-        return $this->user()?->can('course.edit') === true;
-    }
-
     public function rules(): array
     {
-       return [
+        return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
+
             'course_id' => ['sometimes', 'nullable', 'integer', 'exists:courses,id'],
-            'module_id' => ['sometimes', 'nullable', 'integer', 'exists:modules,id'],
-            'lesson_id' => ['sometimes', 'nullable', 'integer', 'exists:lessons,id'],
+            'course_module_id' => ['sometimes', 'nullable', 'integer', 'exists:course_modules,id'],
+            'lesson_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'exists:course_module_lessons,id',
+                Rule::unique('quizzes', 'lesson_id')
+                    ->ignore($this->route('quiz'))
+                    ->whereNull('deleted_at'),
+            ],
+
             'description' => ['sometimes', 'nullable', 'string'],
-            'status' => ['sometimes', 'required', 'in:draft,published,archived'],
+            'passing_score' => ['sometimes', 'required', 'numeric', 'between:0,100'],
+            'max_attempts' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:1000'],
             'time_limit_minutes' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:300'],
-            'passing_score' => ['sometimes', 'required', 'integer', 'min:0', 'max:100'],
-            'max_attempts' => ['sometimes', 'nullable', 'integer', 'min:1'],
+
+            'status' => ['sometimes', 'required', Rule::in([
+                Quiz::STATUS_DRAFT,
+                Quiz::STATUS_PUBLISHED,
+                Quiz::STATUS_ARCHIVED,
+            ])],
+
             'shuffle_questions' => ['sometimes', 'boolean'],
             'show_correct_answers' => ['sometimes', 'boolean'],
             'show_explanation' => ['sometimes', 'boolean'],

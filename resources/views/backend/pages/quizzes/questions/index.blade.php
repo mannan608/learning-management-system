@@ -137,21 +137,13 @@
 
         {{-- Questions List --}}
         @if($quiz->questions->count() > 0)
-            <div id="questions-list" class="divide-y divide-slate-100 dark:divide-white/[0.06]" x-data="questionManager()">
+            <div id="questions-list" class="divide-y divide-slate-100 dark:divide-white/[0.06]">
                 @foreach($quiz->questions as $index => $question)
                     <div
                         class="question-item group relative px-6 py-5 hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors"
                         data-id="{{ $question->id }}"
                     >
                         <div class="flex items-start gap-4">
-                            {{-- Drag Handle --}}
-                            <div
-                                class="drag-handle mt-1 shrink-0 cursor-grab active:cursor-grabbing rounded-md p-1 text-slate-300 hover:bg-slate-100 hover:text-slate-500 dark:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-300 transition-colors"
-                                title="Drag to reorder"
-                            >
-                                <span class="iconify w-4 h-4" data-icon="lucide:grip-vertical"></span>
-                            </div>
-
                             {{-- Question Number --}}
                             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200/70 dark:ring-white/10">
                                 {{ $index + 1 }}

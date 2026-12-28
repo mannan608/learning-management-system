@@ -34,6 +34,36 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div
+            x-data="{ show: true }"
+            x-init="setTimeout(() => show = false, 5000)"
+            x-show="show"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 translate-y-2"
+            class="fixed top-4 right-5 z-[99999] w-full max-w-sm"
+            role="alert"
+            aria-live="assertive"
+        >
+            <div class="relative rounded-xl border border-red-200/80 dark:border-red-800/60 bg-white dark:bg-gray-900 shadow-lg pr-9">
+                <button
+                    type="button"
+                    @click="show = false"
+                    aria-label="Dismiss notification"
+                    class="absolute top-3 right-3 inline-flex items-center justify-center rounded-md p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                >
+                    <span class="iconify w-4 h-4" data-icon="lucide:x"></span>
+                </button>
+
+                <x-ui.alert variant="error" title="" message="{{ session('error') }}" />
+            </div>
+        </div>
+    @endif
+
     {{-- Page Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

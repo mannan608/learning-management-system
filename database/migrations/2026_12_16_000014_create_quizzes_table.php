@@ -35,7 +35,11 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique('lesson_id');
+            // A lesson may host at most one *active* quiz. Enforcing this at the
+            // database level would conflict with soft deletes (a trashed row
+            // keeps its lesson_id occupied), so uniqueness is enforced in the
+            // form request scoped to non-deleted rows; here we index for lookups.
+            $table->index('lesson_id');
             $table->index(['course_id', 'status']);
             $table->index(['course_module_id', 'status']);
         });

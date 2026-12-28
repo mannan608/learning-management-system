@@ -3,6 +3,7 @@
 namespace App\Models\Quiz;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,23 @@ class QuizAttempt extends Model
     use HasFactory;
 
     protected $table = 'quiz_attempts';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Constants
+    |--------------------------------------------------------------------------
+    */
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_ABANDONED = 'abandoned';
+    public const STATUS_TIMED_OUT = 'timed_out';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mass assignment & casting
+    |--------------------------------------------------------------------------
+    */
 
     protected $fillable = [
         'quiz_id',
@@ -40,73 +58,74 @@ class QuizAttempt extends Model
         'time_taken_seconds' => 'integer',
     ];
 
-    /**
-     * Get the associated quiz.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
     public function quiz(): BelongsTo
     {
         return $this->belongsTo(Quiz::class);
     }
 
-    /**
-     * Get the user who attempted the quiz.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get answers submitted in this attempt.
-     */
     public function answers(): HasMany
     {
         return $this->hasMany(QuizAttemptAnswer::class);
     }
 
-    /**
-     * Check if attempt is in progress.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeInProgress(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_IN_PROGRESS);
+    }
+
+    public function scopeCompleted(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_COMPLETED);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
     public function isInProgress(): bool
     {
-        return $this->status === 'in_progress';
+        return $this->status === self::STATUS_IN_PROGRESS;
     }
 
-    /**
-     * Check if attempt is completed.
-     */
     public function isCompleted(): bool
     {
-        return $this->status === 'completed';
+        return $this->status === self::STATUS_COMPLETED;
     }
 
-    /**
-     * Check if attempt is abandoned.
-     */
     public function isAbandoned(): bool
     {
-        return $this->status === 'abandoned';
+        return $this->status === self::STATUS_ABANDONED;
     }
 
-    /**
-     * Check if attempt timed out.
-     */
     public function isTimedOut(): bool
     {
-        return $this->status === 'timed_out';
+        return $this->status === self::STATUS_TIMED_OUT;
     }
 
-    /**
-     * Check if student passed the quiz.
-     */
     public function hasPassed(): bool
     {
         return $this->passed === true;
     }
 
-    /**
-     * Check if student failed the quiz.
-     */
     public function hasFailed(): bool
     {
         return $this->passed === false;
