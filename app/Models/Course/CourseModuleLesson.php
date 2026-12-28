@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CourseModuleLesson extends Model
 {
@@ -47,10 +48,14 @@ class CourseModuleLesson extends Model
     }
 
     public function contentResources(): HasMany
-{
-    return $this->hasMany(
-        CourseContentLessonResource::class,
-        'lesson_id'
-    )->orderBy('order');
-}
+    {
+        return $this->hasMany(
+            CourseContentLessonResource::class,
+            'lesson_id'
+        )->orderBy('order');
+    }
+    public function quizPage(): HasOne
+    {
+        return $this->hasOne(CourseQuizLessonPage::class, 'lesson_id');
+    }
 }

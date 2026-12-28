@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Course\CourseModuleController;
 use App\Http\Controllers\Admin\Course\CourseSlotController;
 use App\Http\Controllers\Admin\Course\Modules\ContentModuleController;
 use App\Http\Controllers\Admin\Course\Modules\ContentLessonResourceController;
+use App\Http\Controllers\Admin\Course\Modules\QuizLessonPageController;
 use App\Http\Controllers\Admin\Course\Modules\QuizModuleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
@@ -111,6 +112,13 @@ Route::prefix('{role}')
                 Route::put('course-quiz/{module}/lessons/{lesson}', 'update')->name('quizzes.lessons.update');
                 Route::delete('course-quiz/{module}', 'destroy')->name('quizzes.destroy');
                 Route::delete('course-quiz/{module}/lessons/{lesson}', 'destroyLesson')->name('quizzes.lessons.destroy');
+
+                // HTML page editor
+                Route::get('course-quiz/{module}/lessons/page', [QuizLessonPageController::class, 'edit'])
+                    ->name('lessons.page.edit');
+
+                Route::put('course-quiz/{module}/lessons/{lesson}/page', [QuizLessonPageController::class, 'update'])
+                    ->name('lessons.page.update');
             });
 
         Route::prefix('courses/{course}/modules/{module}/lessons/{lesson}/resources')
@@ -128,10 +136,10 @@ Route::prefix('{role}')
                 Route::post('/', 'store')->name('store');
 
                 // Edit resources
-                  Route::get('/{resource}/edit', 'edit')->name('edit');
+                Route::get('/{resource}/edit', 'edit')->name('edit');
 
                 // Update resources
-                  Route::put('/{resource}', 'update')->name('update');
+                Route::put('/{resource}', 'update')->name('update');
 
                 // Delete individual resource
                 Route::delete('/{resource}', 'destroy')->name('destroy');
