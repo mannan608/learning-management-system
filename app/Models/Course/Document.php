@@ -13,6 +13,7 @@ class Document extends Model
     const TYPE_SIGNED_TERMS = 'Signed Terms';
     const TYPE_TRANSCRIPT = 'Academic Transcript';
     const TYPE_CERTIFICATE = 'Certificate';
+    const COURSE_MATERIALS = 'Course Materials';
 
     public static function getTypes(): array
     {
@@ -22,6 +23,7 @@ class Document extends Model
             self::TYPE_SIGNED_TERMS,
             self::TYPE_TRANSCRIPT,
             self::TYPE_CERTIFICATE,
+            self::COURSE_MATERIALS,
         ];
     }
 

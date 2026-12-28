@@ -19,26 +19,15 @@
             <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
                 <div class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 md:flex-row md:items-center">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/20">
-                                <iconify-icon icon="lucide:layers" class="text-sm"></iconify-icon>
-                                {{ $course->category->name ?? 'Course Management' }}
-                            </span>
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                                <iconify-icon icon="lucide:heart-pulse" class="text-sm text-brand-600"></iconify-icon>
-                                {{ $course->code ?: ($course->cricos ?: 'No code') }} &bull; {{ $course->name }}
-                            </span>
-                        </div>
-                        <h1 class="mt-2.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                        
+                            <h1
+                                class="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xl sm:text-2xl font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/20">
+                                <iconify-icon icon="lucide:layers" class="text-xl"></iconify-icon>
+                               Course Management
+                        </h1>
+                        <h1 class="mt-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                             {{ $course->name }}
                         </h1>
-                        <p class="mt-1 text-sm text-slate-500">
-                            {{ $course->description
-                                ? \Illuminate\Support\Str::limit(strip_tags($course->description), 160)
-                                : 'Manage lessons, assessments, student tier permissions, training slots, and study files.' }}
-                        </p>
                     </div>
 
                     <div class="flex shrink-0 flex-wrap items-center gap-3">
@@ -288,47 +277,71 @@
                     </a>
                 </div>
 
-                <div class="mt-3 divide-y divide-slate-100">
-                    @forelse ($quizModules as $module)
-                        <div class="py-3.5">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex flex-wrap items-center gap-2.5">
-                                    <span
-                                        class="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-slate-200 bg-white px-1.5 text-xs font-semibold tabular-nums text-slate-600">
-                                        {{ $loop->iteration }}
-                                    </span>
-                                    <p class="text-sm font-semibold text-slate-900">{{ $module->title }}</p>
-                                    <span
-                                        class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600">
-                                        {{ $module->lessons->count() }}
-                                        {{ \Illuminate\Support\Str::plural('Lesson', $module->lessons->count()) }}
-                                    </span>
-                                </div>
-                                <a href="{{ role_route('role.courses.quizzes.edit', ['course' => $course, 'module' => $module]) }}"
-                                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                    Edit
-                                </a>
-                            </div>
+               <div class="mt-4 space-y-3">
+    @forelse ($quizModules as $module)
+        <div class="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900 shadow-2xs transition-colors hover:border-slate-300 dark:hover:border-white/20">
+            {{-- Module Header --}}
+            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                <div class="flex min-w-0 flex-wrap items-center gap-2.5">
+                    <span class="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-2 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                        {{ $loop->iteration }}
+                    </span>
 
-                            @if ($module->lessons->isNotEmpty())
-                                <ul class="mt-2 space-y-1.5 pl-8">
-                                    @foreach ($module->lessons as $lesson)
-                                        <li class="flex items-center gap-2 text-sm text-slate-600">
-                                            <iconify-icon icon="lucide:dot" class="text-base text-slate-400"></iconify-icon>
-                                            {{ $lesson->title }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <p class="mt-2 pl-8 text-xs text-slate-400">No lessons in this module yet.</p>
-                            @endif
-                        </div>
-                    @empty
-                        <div class="py-10 text-center text-sm text-slate-500">
-                            No quiz modules yet. Add a quiz module to organize assessments for this course.
-                        </div>
-                    @endforelse
+                    <h4 class="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                        {{ $module->title }}
+                    </h4>
+
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <iconify-icon icon="lucide:book-open" class="text-xs text-slate-400 dark:text-slate-500"></iconify-icon>
+                        <span>
+                            {{ $module->lessons->count() }}
+                            {{ \Illuminate\Support\Str::plural('Lesson', $module->lessons->count()) }}
+                        </span>
+                    </span>
                 </div>
+
+                <a
+                    href="{{ role_route('role.courses.quizzes.edit', ['course' => $course, 'module' => $module]) }}"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white"
+                >
+                    <iconify-icon icon="lucide:pencil" class="text-xs text-slate-500 dark:text-slate-400"></iconify-icon>
+                    <span>Edit</span>
+                </a>
+            </div>
+
+            {{-- Lessons List --}}
+            <div class="border-t border-slate-100 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.015] px-4 py-3 sm:px-5 rounded-b-2xl">
+                @if ($module->lessons->isNotEmpty())
+                    <ul class="space-y-1.5">
+                        @foreach ($module->lessons as $lesson)
+                            <li class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 dark:text-slate-300 transition-colors hover:bg-white dark:hover:bg-white/[0.04]">
+                                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400">
+                                    <iconify-icon icon="lucide:file-check-2" class="text-xs"></iconify-icon>
+                                </span>
+                                <span class="truncate">{{ $lesson->title }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <div class="flex items-center gap-2 px-1 py-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        <iconify-icon icon="lucide:info" class="text-sm text-slate-400 dark:text-slate-500"></iconify-icon>
+                        <span>No lessons in this module yet.</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @empty
+        <div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 bg-slate-50/50 dark:bg-white/[0.02] px-6 py-12 text-center">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-500 shadow-2xs">
+                <iconify-icon icon="lucide:layers" class="text-xl"></iconify-icon>
+            </div>
+            <p class="text-sm font-semibold text-slate-900 dark:text-white">No quiz modules yet</p>
+            <p class="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                Add a quiz module to organize assessments and lessons for this course.
+            </p>
+        </div>
+    @endforelse
+</div>
             </div>
 
             <!-- SECTION 3: VIEW / DOWNLOAD DOCUMENTS -->

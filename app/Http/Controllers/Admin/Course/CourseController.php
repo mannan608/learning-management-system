@@ -130,7 +130,7 @@ class CourseController extends Controller
         $request->user()->can('course.edit') || abort(403);
 
         $request->validate([
-            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
+            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],            
         ]);
 
         $file = $request->file('document');
@@ -142,11 +142,13 @@ class CourseController extends Controller
         $path = $this->uploadFile($file, 'documents/courses/' . $course->id);
 
         $course->documents()->create([
-            'name' => $originalName,
-            'file' => $path,
-            'extension' => $extension,
-            'size' => $size,
-        ]);
+        'name'          => $file->getClientOriginalName(),
+        'file'          => $path,
+        'extension'     => $file->getClientOriginalExtension(),
+        'size'          => $file->getSize(),
+        'document_type' => Document::COURSE_MATERIALS,
+        'uploaded_by'   => $request->user()->id,
+    ]);
 
         return back()->with('success', 'Course document uploaded successfully.');
     }

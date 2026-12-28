@@ -170,7 +170,7 @@
 
         {{-- Upload modal --}}
         <div x-cloak x-show="uploadOpen" x-transition.opacity
-            class="fixed inset-0 z-[100] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="upload-modal-title">
+            class="fixed inset-0 z-[99999] overflow-y-auto" aria-modal="true" role="dialog" aria-labelledby="upload-modal-title">
             <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeUpload()"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div x-show="uploadOpen" x-transition
