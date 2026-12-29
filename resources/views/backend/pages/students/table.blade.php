@@ -37,12 +37,12 @@
                         <td class="px-4 py-4 text-sm text-gray-500 text-right">
                             <span
                                 class="inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-medium
-                                    {{ $enrollment->status === 'approved'
+                                    {{ $enrollment?->status === 'approved'
                                         ? 'bg-green-100 text-green-700'
-                                        : ($enrollment->status === 'pending'
+                                        : ($enrollment?->status === 'pending'
                                             ? 'bg-yellow-100 text-yellow-700'
                                             : 'bg-red-100 text-red-700') }}">
-                                {{ ucfirst($enrollment->status) }}
+                                {{ ucfirst($enrollment?->status ?? 'Unknown') }}
                             </span>
                         </td>
                         <td class="px-4 py-4 text-right whitespace-nowrap">
@@ -50,7 +50,7 @@
 
                                 {{-- View --}}
                                 @can('student.view')
-                                    <a href=""
+                                    <a href="{{ role_route('role.students.show', ['student' => $student]) }}"
                                         class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-blue-50 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-blue-500/10 dark:hover:text-blue-400"
                                         title="View Student" aria-label="View Student">
                                         <iconify-icon icon="lucide:eye" class="text-lg"></iconify-icon>
@@ -59,7 +59,7 @@
 
                                 {{-- Edit --}}
                                 @can('student.edit')
-                                    <a href=""
+                                    <a href="{{ role_route('role.students.edit', ['student' => $student]) }}"
                                         class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-amber-50 hover:text-amber-600 dark:text-gray-400 dark:hover:bg-amber-500/10 dark:hover:text-amber-400"
                                         title="Edit Student" aria-label="Edit Student">
                                         <iconify-icon icon="lucide:edit" class="text-lg"></iconify-icon>
@@ -68,7 +68,7 @@
 
                                 {{-- Delete --}}
                                 @can('student.delete')
-                                    <form method="POST" action="" class="inline-flex"
+                                    <form method="POST" action="{{ role_route('role.students.destroy', ['student' => $student]) }}" class="inline-flex"
                                         onsubmit="return confirm('Are you sure you want to delete this student? This action cannot be undone.')">
                                         @csrf
                                         @method('DELETE')

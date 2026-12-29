@@ -57,7 +57,7 @@ Route::prefix('{role}')
         Route::resource('roles-permissions', RolePermissionController::class);
         Route::resource('users', UserController::class);
         Route::resource('trainers', TrainerController::class);
-        Route::resource('students', StudentController::class)->only(['index', 'create', 'store']);
+        Route::resource('students', StudentController::class);
 
         // Catalog
         Route::resource('training-centers', TrainingCenterController::class);

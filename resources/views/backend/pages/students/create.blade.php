@@ -2,7 +2,8 @@
 
 @section('content')
     <div x-data="studentEnrollmentForm({
-        selectedCourseId: {{ \Illuminate\Support\Js::from((string) $selectedCourseId) }},
+        selectedCourseId: {{ \Illuminate\Support\Js::from((string) old('course_id', $selectedCourseId ?? '')) }},
+        selectedSlotId: {{ \Illuminate\Support\Js::from((string) old('slot_id', $selectedSlotId ?? '')) }},
         submitting: false,
     })" @submit="submitting = true" class="max-w-5xl mx-auto space-y-6">
         {{-- Page Header --}}
@@ -50,7 +51,7 @@
                             <span>Full Name</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input id="full_name" name="full_name" type="text" required placeholder="Enter full name"
+                        <input id="full_name" name="full_name" type="text" required value="{{ old('full_name') }}" placeholder="Enter full name"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                         @error('full_name')
                             <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
@@ -67,7 +68,7 @@
                             <span>Email Address</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input id="email" name="email" type="email" required placeholder="student@example.com"
+                        <input id="email" name="email" type="email" required value="{{ old('email') }}" placeholder="student@example.com"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                         @error('email')
                             <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
@@ -84,7 +85,7 @@
                             <span>Phone</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input id="phone" name="phone" type="text" required placeholder="Enter phone number"
+                        <input id="phone" name="phone" type="text" required value="{{ old('phone') }}" placeholder="Enter phone number"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                         @error('phone')
                             <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
@@ -101,7 +102,7 @@
                             <span>Date of Birth</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input id="date_of_birth" name="date_of_birth" type="date" required
+                        <input id="date_of_birth" name="date_of_birth" type="date" required value="{{ old('date_of_birth') }}"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                         @error('date_of_birth')
                             <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
@@ -120,10 +121,10 @@
                             <select id="gender" name="gender" required
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select Gender</option>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                                <option value="other">Other</option>
-                                <option value="prefer_not_to_say">Prefer not to say</option>
+                                <option value="male" @selected(old('gender') === 'male')>Male</option>
+                                <option value="female" @selected(old('gender') === 'female')>Female</option>
+                                <option value="other" @selected(old('gender') === 'other')>Other</option>
+                                <option value="prefer_not_to_say" @selected(old('gender') === 'prefer_not_to_say')>Prefer not to say</option>
                             </select>
                         </div>
                         @error('gender')
@@ -141,7 +142,7 @@
                             <span>USI</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input id="usi" name="usi" type="text" required
+                        <input id="usi" name="usi" type="text" required value="{{ old('usi') }}"
                             placeholder="Enter Unique Student Identifier"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                         @error('usi')
@@ -177,12 +178,12 @@
                             <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <select id="course_id" name="course_id" x-model="selectedCourseId"
+                            <select id="course_id" name="course_id" x-model="selectedCourseId" required
                                 @change="updateSlots()"
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select Course</option>
                                 @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}" @selected((string) $selectedCourseId === (string) $course->id)>
+                                    <option value="{{ $course->id }}">
                                         {{ $course->name }}
                                     </option>
                                 @endforeach
@@ -207,7 +208,7 @@
                             <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <select id="slot_id" name="slot_id" x-model="selectedSlotId" required
+                            <select id="slot_id" name="slot_id" x-model="selectedSlotId" :required="hasCourse" :disabled="!hasCourse"
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select Course Slot</option>
                                 <template x-for="slot in slots" :key="slot.id">
@@ -249,10 +250,10 @@
                             <select id="payment_method" name="payment_method" required
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select payment method</option>
-                                <option value="visa">Visa</option>
-                                <option value="mastercard">Mastercard</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="cash">Cash</option>
+                                <option value="visa" @selected(old('payment_method') === 'visa')>Visa</option>
+                                <option value="mastercard" @selected(old('payment_method') === 'mastercard')>Mastercard</option>
+                                <option value="bank_transfer" @selected(old('payment_method') === 'bank_transfer')>Bank Transfer</option>
+                                <option value="cash" @selected(old('payment_method') === 'cash')>Cash</option>
                             </select>
                         </div>
                         @error('payment_method')
@@ -267,7 +268,7 @@
                         <label class="mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                             Voucher Code <span class="text-slate-400 font-normal">(if you have one)</span>
                         </label>
-                        <input type="text" name="voucher_code" value="" placeholder="voucher code"
+                        <input type="text" name="voucher_code" value="{{ old('voucher_code') }}" placeholder="voucher code"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                     </div>
                 </div>

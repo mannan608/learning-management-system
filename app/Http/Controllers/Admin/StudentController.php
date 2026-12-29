@@ -45,7 +45,7 @@ class StudentController extends Controller
         ->latest()
         ->paginate(20);
 
-        return $students;
+        // return $students;
 
 
     return view('backend.pages.students.index', compact('students'));
@@ -59,7 +59,39 @@ class StudentController extends Controller
         return view('backend.pages.students.create', [
             'courses' => Course::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'slotsByCourse' => $this->slotsByCourse(),
+            'selectedCourseId' => old('course_id', ''),
+            'selectedSlotId' => old('slot_id', ''),
+            'student' => null,
         ]);
+    }
+
+    public function show(Request $request, string $role, Student $student): View
+    {
+        abort_unless($request->user()->can('student.view'), 403);
+
+        return view('backend.pages.students.show', [
+            'student' => $student->load(['user', 'enrollments.courseSlot.course']),
+        ]);
+    }
+
+    public function edit(Request $request, string $role, Student $student): View
+    {
+        abort_unless($request->user()->can('student.edit'), 403);
+
+        return view('backend.pages.students.edit', [
+            'student' => $student->load('user'),
+        ]);
+    }
+
+    public function destroy(Request $request, string $role, Student $student): RedirectResponse
+    {
+        abort_unless($request->user()->can('student.delete'), 403);
+
+        DB::transaction(function () use ($student): void {
+            $student->user()->delete();
+        });
+
+        return redirect()->route('role.students.index', ['role' => $role])->with('success', 'Student deleted successfully.');
     }
 
     private function slotsByCourse(): array
@@ -100,6 +132,9 @@ class StudentController extends Controller
                 'date_of_birth' => $data['date_of_birth'],
                 'usi' => $data['usi'],
                 'gender' => $data['gender'],
+            ]);
+            $student->update([
+                'student_id' => 'STU-'.str_pad((string) $student->id, 6, '0', STR_PAD_LEFT),
             ]);
 
             $slot = CourseSlot::query()

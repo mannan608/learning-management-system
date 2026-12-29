@@ -14,6 +14,7 @@
         <dl class="grid gap-4 rounded-xl border border-gray-200 bg-white p-6 sm:grid-cols-2 dark:border-gray-800 dark:bg-gray-900">
             @foreach ([
                 'Name' => $student->user?->name,
+                'Student ID' => $student->student_id,
                 'Email' => $student->user?->email,
                 'Phone' => $student->user?->phone,
                 'Date of birth' => $student->date_of_birth?->format('Y-m-d'),
