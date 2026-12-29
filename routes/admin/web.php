@@ -57,7 +57,7 @@ Route::prefix('{role}')
         Route::resource('roles-permissions', RolePermissionController::class);
         Route::resource('users', UserController::class);
         Route::resource('trainers', TrainerController::class);
-        Route::resource('students', StudentController::class);
+        Route::resource('students', StudentController::class)->only(['index', 'create', 'store']);
 
         // Catalog
         Route::resource('training-centers', TrainingCenterController::class);
@@ -66,8 +66,6 @@ Route::prefix('{role}')
         // Courses & Slots
         Route::resource('courses', CourseController::class);
         Route::resource('course-slots', CourseSlotController::class);
-
-        Route::get('courses/{course}/slots', [StudentController::class, 'courseSlots'])->name('courses.slots');
 
         //Course Module (must be registered before the courses resource)
 

@@ -19,14 +19,14 @@
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Students</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Create student accounts, enroll them into course slots, and manage enrollment approval.
+                    Create student enrollment requests, review them, and complete profiles after approval.
                 </p>
             </div>
 
             @can('student.create')
                 <a href="{{ role_route('role.students.create') }}"
                     class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                    Add Students
+                    Add Student
                 </a>
             @endcan
         </div>

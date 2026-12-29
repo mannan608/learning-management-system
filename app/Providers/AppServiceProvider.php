@@ -7,14 +7,12 @@ use App\Repositories\Eloquent\CourseRepository;
 use App\Repositories\Eloquent\EventRepository;
 use App\Repositories\Eloquent\PermissionRepository;
 use App\Repositories\Eloquent\RoleRepository;
-use App\Repositories\Eloquent\StudentRepository;
 use App\Repositories\Eloquent\UserRepository;
 use App\Repositories\Interfaces\BlogRepositoryInterface;
 use App\Repositories\Interfaces\CourseRepositoryInterface;
 use App\Repositories\Interfaces\EventRepositoryInterface;
 use App\Repositories\Interfaces\PermissionRepositoryInterface;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
-use App\Repositories\Interfaces\StudentRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -31,7 +29,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(CourseRepositoryInterface::class, CourseRepository::class);
-        $this->app->bind(StudentRepositoryInterface::class, StudentRepository::class);
     }
 
     public function boot(): void

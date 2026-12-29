@@ -24,6 +24,8 @@
         </div>
 
         {{-- Form Card --}}
+        <form method="POST" action="{{ role_route('role.students.store') }}">
+            @csrf
         <div
             class="overflow-hidden rounded-2xl border border-gray-200/90 dark:border-white/10 bg-white dark:bg-gray-900 shadow-xs divide-y divide-gray-200/80 dark:divide-white/10">
 
@@ -108,9 +110,32 @@
                             </p>
                         @enderror
                     </div>
+                    <div>
+                        <label for="gender"
+                            class="mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <span>Gender</span>
+                            <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <select id="gender" name="gender" required
+                                class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                                <option value="prefer_not_to_say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        @error('gender')
+                            <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+                                <iconify-icon icon="lucide:alert-circle" class="text-sm shrink-0"></iconify-icon>
+                                <span>{{ $message }}</span>
+                            </p>
+                        @enderror
+                    </div>
 
                     {{-- USI --}}
-                    <div class="md:col-span-2">
+                    <div >
                         <label for="usi"
                             class="mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                             <span>USI</span>
@@ -152,7 +177,8 @@
                             <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <select id="course_id" name="course_id" x-model="selectedCourseId" @change="onCourseChange()"
+                            <select id="course_id" name="course_id" x-model="selectedCourseId"
+                                @change="updateSlots()"
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select Course</option>
                                 @foreach ($courses as $course)
@@ -181,9 +207,12 @@
                             <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <select id="slot_id" name="slot_id"
+                            <select id="slot_id" name="slot_id" x-model="selectedSlotId" required
                                 class="block w-full appearance-none rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-4 pr-10 py-2.5 text-sm text-gray-900 dark:text-white shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                                 <option value="">Select Course Slot</option>
+                                <template x-for="slot in slots" :key="slot.id">
+                                    <option :value="slot.id" x-text="slot.title + ' — ' + String(slot.training_date).slice(0, 10)"></option>
+                                </template>
                             </select>
                         </div>
                         @error('slot_id')
@@ -238,8 +267,7 @@
                         <label class="mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                             Voucher Code <span class="text-slate-400 font-normal">(if you have one)</span>
                         </label>
-                        <input type="text" name="voucher_code" value=""
-                            placeholder="voucher code"
+                        <input type="text" name="voucher_code" value="" placeholder="voucher code"
                             class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-2xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors">
                     </div>
                 </div>
@@ -261,6 +289,7 @@
                 </button>
             </div>
         </div>
+        </form>
     </div>
 @endsection
 
@@ -269,16 +298,22 @@
         function studentEnrollmentForm(initial) {
             return {
                 selectedCourseId: initial.selectedCourseId || '',
+                selectedSlotId: initial.selectedSlotId || '',
+                slotsByCourse: @json($slotsByCourse),
+                slots: [],
                 submitting: false,
+
+                init() {
+                    this.updateSlots(false);
+                },
 
                 get hasCourse() {
                     return String(this.selectedCourseId).trim().length > 0;
                 },
 
-                onCourseChange() {
-                    if (typeof window.dispatchCheckoutSlotUpdate === 'function') {
-                        window.dispatchCheckoutSlotUpdate(this.selectedCourseId);
-                    }
+                updateSlots(reset = true) {
+                    this.slots = this.slotsByCourse[this.selectedCourseId] || [];
+                    if (reset) this.selectedSlotId = '';
                 },
             };
         }
