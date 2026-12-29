@@ -26,7 +26,7 @@
             @can('student.create')
                 <a href="{{ role_route('role.students.create') }}"
                     class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-                    Enroll Students
+                    Add Students
                 </a>
             @endcan
         </div>
