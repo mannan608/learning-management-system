@@ -12,6 +12,4 @@ class CheckoutController extends Controller
     public function success(){
      return view('frontend.pages.checkout.success');
    }
-   
-
 }
