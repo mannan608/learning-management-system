@@ -62,12 +62,12 @@
                                     <a href="{{ role_route('role.students.edit', ['student' => $student]) }}"
                                         class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-amber-50 hover:text-amber-600 dark:text-gray-400 dark:hover:bg-amber-500/10 dark:hover:text-amber-400"
                                         title="Edit Student" aria-label="Edit Student">
-                                        <iconify-icon icon="lucide:edit" class="text-lg"></iconify-icon>
+                                        <iconify-icon icon="lucide:edit" class="text-base"></iconify-icon>
                                     </a>
                                 @endcan
 
                                 {{-- Delete --}}
-                                @can('student.delete')
+                                {{-- @can('student.delete')
                                     <form method="POST" action="{{ role_route('role.students.destroy', ['student' => $student]) }}" class="inline-flex"
                                         onsubmit="return confirm('Are you sure you want to delete this student? This action cannot be undone.')">
                                         @csrf
@@ -79,7 +79,7 @@
                                             <iconify-icon icon="lucide:trash-2" class="text-lg"></iconify-icon>
                                         </button>
                                     </form>
-                                @endcan
+                                @endcan --}}
 
                             </div>
                         </td>

@@ -121,7 +121,7 @@ class StudentController extends Controller
                 'phone' => $data['phone'],
                 'status' => 'active',
                 'primary_role_id' => $role->id,
-                'password' => Hash::make(Str::random(40)),
+                'password' => Hash::make('12345678'),
             ]);
             $user->assignRole($role);
 
