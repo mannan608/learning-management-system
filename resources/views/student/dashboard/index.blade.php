@@ -1,369 +1,476 @@
 @extends('student.layouts.app')
 
 @section('content')
-    <div class="max-w-full px-0 py-8">
+<main x-data="courseDetailPage()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-        <!-- Greeting -->
-        <div class="mb-8">
-            <h1 class="text-[28px] font-medium leading-tight text-gray-900 dark:text-white">
-                Hello {{ auth()->user()->name }} 👋
-            </h1>
-            <p class="text-base text-gray-500 dark:text-gray-400 mt-2">
-                Welcome back to your personal training portal.
-            </p>
+    <!-- 1. Breadcrumb & Top Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <a href="{{ route('student.dashboard') }}" class="inline-flex items-center gap-1.5 hover:text-[#182F5A] transition">
+                <iconify-icon icon="lucide:arrow-left" class="text-sm"></iconify-icon>
+                Back to Dashboard
+            </a>
+            <span class="text-slate-300">/</span>
+            <span class="text-slate-400">My Courses</span>
+            <span class="text-slate-300">/</span>
+            <span class="font-semibold text-[#182F5A]" x-text="course.code"></span>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+            <a :href="course.resourcesUrl"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white ring-1 ring-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#182F5A] transition">
+                <iconify-icon icon="lucide:folder-down" class="text-sm text-[#1968b2]"></iconify-icon>
+                All Materials
+            </a>
+            <button @click="resumeNextLesson()"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#182F5A] hover:bg-[#1968b2] text-white text-xs font-semibold shadow-sm transition">
+                <iconify-icon icon="lucide:play" class="text-sm text-[#e4ba70]"></iconify-icon>
+                Resume Learning
+            </button>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7">
-                <!-- Tabs -->
-                <div class="flex gap-8 border-b border-gray-200 dark:border-gray-800 mb-6">
-                    <button id="tab-schedule"
-                        class="tab-btn active flex items-center gap-2 pb-3 text-sm font-medium text-gray-900 dark:text-white transition-colors relative ">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                        Schedule
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                    </button>
-                    <button id="tab-messages"
-                        class="tab-btn  flex items-center gap-2 pb-3 text-sm font-medium text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors relative">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                            <polyline points="22,6 12,13 2,6" />
-                        </svg>
-                        Messages
-
-                    </button>
-                </div>
-                <!-- Schedule Pane -->
-                <div id="pane-schedule" class="">
-                    <div class="">
-                        <div
-                            class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-                            <div
-                                class="px-6 py-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-                                <h5 class="font-medium text-[15px] text-gray-900 dark:text-white">Upcoming sessions</h5>
-                                <a href="#"
-                                    class="text-[13px] font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors flex items-center gap-1">
-                                    View all
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6" />
-                                    </svg>
-                                </a>
-                            </div>
-
-                            <!-- Session 1 -->
-                            <div
-                                class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start border-b border-gray-200 dark:border-gray-800">
-                                <div
-                                    class="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex flex-col items-center justify-center text-center">
-                                    <span class="text-[10px] font-medium text-gray-500 uppercase">Jul</span>
-                                    <span class="text-lg font-semibold text-gray-900 dark:text-white leading-none">15</span>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-medium text-sm text-gray-900 dark:text-white">Practical Assessment —
-                                        HLTAID011
-                                    </p>
-                                    <p class="text-xs text-gray-500 mt-1">09:00am — 01:00pm · Room 302, Building B</p>
-                                    <div class="flex items-center gap-2 mt-2">
-                                        <span
-                                            class="inline-block px-2 py-0.5 text-[10px] font-mono font-medium tracking-wider bg-blue-100/60 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md">CONFIRMED</span>
-                                    </div>
-                                </div>
-                                <button
-                                    class="mt-1 px-3 py-1.5 text-[12px] font-medium border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
-                                    Details
-                                </button>
-                            </div>
-
-                            <!-- Session 2 -->
-                            <div
-                                class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start border-b border-gray-200 dark:border-gray-800">
-                                <div
-                                    class="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex flex-col items-center justify-center text-center">
-                                    <span class="text-[10px] font-medium text-gray-500 uppercase">Jul</span>
-                                    <span class="text-lg font-semibold text-gray-900 dark:text-white leading-none">22</span>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-medium text-sm text-gray-900 dark:text-white">CPR Refresher — HLTAID009
-                                    </p>
-                                    <p class="text-xs text-gray-500 mt-1">02:00pm — 04:00pm · Online via Zoom</p>
-                                    <div class="flex items-center gap-2 mt-2">
-                                        <span
-                                            class="inline-block px-2 py-0.5 text-[10px] font-mono font-medium tracking-wider bg-amber-100/60 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-md">PENDING</span>
-                                    </div>
-                                </div>
-                                <button
-                                    class="mt-1 px-3 py-1.5 text-[12px] font-medium border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
-                                    Details
-                                </button>
-                            </div>
-
-                            <!-- Session 3 -->
-                            <div
-                                class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start">
-                                <div
-                                    class="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex flex-col items-center justify-center text-center">
-                                    <span class="text-[10px] font-medium text-gray-500 uppercase">Aug</span>
-                                    <span class="text-lg font-semibold text-gray-900 dark:text-white leading-none">05</span>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-medium text-sm text-gray-900 dark:text-white">Final Theory Exam —
-                                        HLTAID011</p>
-                                    <p class="text-xs text-gray-500 mt-1">10:00am — 12:00pm · Exam Hall A</p>
-                                    <div class="flex items-center gap-2 mt-2">
-                                        <span
-                                            class="inline-block px-2 py-0.5 text-[10px] font-mono font-medium tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-md">SCHEDULED</span>
-                                    </div>
-                                </div>
-                                <button
-                                    class="mt-1 px-3 py-1.5 text-[12px] font-medium border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
-                                    Details
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Messages Pane -->
-                <div id="pane-messages" class="hidden">
-                    <!-- Unread Messages -->
-                    <div class="">
-                        <div
-                            class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-                            <div
-                                class="px-6 py-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-                                <h5 class="font-medium text-[15px] text-gray-900 dark:text-white">Unread messages</h5>
-                                <a href="#"
-                                    class="text-[13px] font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors flex items-center gap-1">
-                                    View all
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6" />
-                                    </svg>
-                                </a>
-                            </div>
-
-                            <div class="divide-y divide-gray-200 dark:divide-gray-800">
-                                <!-- Message 1 -->
-                                <div
-                                    class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start">
-                                    <div
-                                        class="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex-shrink-0 flex items-center justify-center text-white dark:text-gray-900 text-sm font-medium">
-                                        A
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex justify-between items-baseline">
-                                            <p class="font-medium text-sm text-gray-900 dark:text-white">Administrator</p>
-                                            <span class="text-xs text-gray-400 whitespace-nowrap">11 Jul 2026 ·
-                                                09:26am</span>
-                                        </div>
-                                        <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
-                                            First Aid Certificate Notification
-                                        </p>
-                                    </div>
-                                    <a href="#"
-                                        class="mt-1 px-4 py-2 text-[13px] font-medium bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 rounded-lg transition-colors">
-                                        Read
-                                    </a>
-                                </div>
-                                <!-- Message 2 -->
-                                <div
-                                    class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start">
-                                    <div
-                                        class="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex-shrink-0 flex items-center justify-center text-white dark:text-gray-900 text-sm font-medium">
-                                        J
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex justify-between items-baseline">
-                                            <p class="font-medium text-sm text-gray-900 dark:text-white">John Smith</p>
-                                            <span class="text-xs text-gray-400 whitespace-nowrap">10 Jul 2026 ·
-                                                02:15pm</span>
-                                        </div>
-                                        <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
-                                            Reminder: Your practical assessment is scheduled for next week. Please review
-                                            the
-                                            pre-reading materials before attending.
-                                        </p>
-                                    </div>
-                                    <a href="#"
-                                        class="mt-1 px-4 py-2 text-[13px] font-medium bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 rounded-lg transition-colors">
-                                        Read
-                                    </a>
-                                </div>
-                                <!-- Message 3 -->
-                                <div
-                                    class="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-4 items-start">
-                                    <div
-                                        class="w-9 h-9 rounded-lg bg-gray-900 dark:bg-white flex-shrink-0 flex items-center justify-center text-white dark:text-gray-900 text-sm font-medium">
-                                        S
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex justify-between items-baseline">
-                                            <p class="font-medium text-sm text-gray-900 dark:text-white">Support Team</p>
-                                            <span class="text-xs text-gray-400 whitespace-nowrap">08 Jul 2026 ·
-                                                11:00am</span>
-                                        </div>
-                                        <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
-                                            Your account password was successfully updated. If you did not make this change,
-                                            please
-                                            contact us immediately.
-                                        </p>
-                                    </div>
-                                    <a href="#"
-                                        class="mt-1 px-4 py-2 text-[13px] font-medium bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 rounded-lg transition-colors">
-                                        Read
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="lg:col-span-5">               
-                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mt-14">
-                    <h5 class="font-medium text-base lg:text-lg text-gray-900 dark:text-white">My enrolments</h5>
-                    <p class="text-[13px] text-gray-500 dark:text-gray-400 mt-1 mb-5">
-                        Click "Open course" to continue learning
-                    </p>
-
-                    @forelse($enrollments as $enrollment)
-                        @php
-                            $slot = $enrollment->slot;
-                            $course = $slot?->course;
-                            $status = $enrollment->status;
-                            $badgeConfig = match ($status) {
-                                'completed' => [
-                                    'label' => 'COMPLETED',
-                                    'bg' => 'bg-emerald-100/60 dark:bg-emerald-900/30',
-                                    'text' => 'text-emerald-700 dark:text-emerald-400',
-                                ],
-                                'active', 'in_progress' => [
-                                    'label' => 'ACTIVE',
-                                    'bg' => 'bg-blue-100/60 dark:bg-blue-900/30',
-                                    'text' => 'text-blue-700 dark:text-blue-400',
-                                ],
-                                'pending' => [
-                                    'label' => 'PENDING',
-                                    'bg' => 'bg-amber-100/60 dark:bg-amber-900/30',
-                                    'text' => 'text-amber-700 dark:text-amber-400',
-                                ],
-                                default => [
-                                    'label' => strtoupper($status),
-                                    'bg' => 'bg-gray-100/60 dark:bg-gray-900/30',
-                                    'text' => 'text-gray-700 dark:text-gray-400',
-                                ],
-                            };
-                        @endphp
-
-                        <div
-                            class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-5 border border-gray-200 dark:border-gray-700 mb-4">
-
-                            <div>
-                                <span
-                                    class="inline-block px-2.5 py-0.5 text-[10px] font-mono font-medium tracking-wider {{ $badgeConfig['bg'] }} {{ $badgeConfig['text'] }} rounded-md">
-                                    {{ $badgeConfig['label'] }}
-                                </span>
-
-                                <h4 class="mt-3 text-[17px] font-medium text-gray-900 dark:text-white leading-tight">
-                                    {{ $course?->name }}
-                                </h4>
-                            </div>
-
-                            <div class="mt-5 space-y-0">
-
-                                <div
-                                    class="flex justify-between text-[13px] py-2.5 border-b border-gray-200 dark:border-gray-700">
-                                    <span class="text-gray-400">Commences</span>
-
-                                    <span class="font-medium text-gray-700 dark:text-gray-300">
-                                        {{ \Carbon\Carbon::parse($slot?->training_date)->format('D, d M Y') }}
-                                    </span>
-                                </div>
-
-                            </div>
-
-                            <div class="mt-6 flex flex-col md:flex-row gap-6">
-
-                                <a href=""
-                                    class="w-full md:w-1/2 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 font-medium text-sm rounded-lg transition-colors flex items-center justify-center gap-2">
-
-                                    Open course
-
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                        <polyline points="12 5 19 12 12 19" />
-                                    </svg>
-                                </a>
-
-                                <button
-                                    class="w-full md:w-1/2 py-3 border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 font-medium text-sm rounded-lg transition-colors">
-                                    Leave feedback
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <p class="text-center text-gray-500">
-                            No enrolled courses found.
-                        </p>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab styles -->
-        <style>
-            .tab-btn.active::after {
-                content: '';
-                position: absolute;
-                bottom: -1px;
-                left: 0;
-                right: 0;
-                height: 2px;
-                background: currentColor;
-                border-radius: 1px;
-            }
-        </style>
-
-        <!-- Tab script -->
-        <script>
-            (function() {
-                var ts = document.getElementById('tab-schedule');
-                var tm = document.getElementById('tab-messages');
-                var ps = document.getElementById('pane-schedule');
-                var pm = document.getElementById('pane-messages');
-
-                ts.addEventListener('click', function() {
-                    ts.classList.add('active');
-                    ts.classList.remove('text-gray-400');
-                    ts.classList.add('text-gray-900', 'dark:text-white');
-                    tm.classList.remove('active', 'text-gray-900', 'dark:text-white');
-                    tm.classList.add('text-gray-400');
-                    ps.classList.remove('hidden');
-                    pm.classList.add('hidden');
-                });
-
-                tm.addEventListener('click', function() {
-                    tm.classList.add('active');
-                    tm.classList.remove('text-gray-400');
-                    tm.classList.add('text-gray-900', 'dark:text-white');
-                    ts.classList.remove('active', 'text-gray-900', 'dark:text-white');
-                    ts.classList.add('text-gray-400');
-                    pm.classList.remove('hidden');
-                    ps.classList.add('hidden');
-                });
-            })();
-        </script>
-
     </div>
+
+    <!-- 2. Course Hero Header -->
+    <section class="relative overflow-hidden rounded-3xl bg-[#182F5A] text-white shadow-xl shadow-[#182F5A]/15 ring-1 ring-white/10">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(42,178,224,0.28),transparent_48%),radial-gradient(circle_at_90%_80%,rgba(228,186,112,0.22),transparent_45%)]"></div>
+        <div class="absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+        <div class="relative z-10 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-[#e4ba70]"
+                          x-text="course.code"></span>
+                    <span class="px-2.5 py-1 rounded-md bg-[#2ab2e0]/20 text-[#9ce3fa] text-[11px] font-semibold"
+                          x-text="course.tier"></span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                          :class="course.status === 'completed' ? 'bg-[#70bf47]/20 text-[#b7ea9c]' : 'bg-white/10 text-slate-200'">
+                        <span class="w-1.5 h-1.5 rounded-full" :class="course.status === 'completed' ? 'bg-[#70bf47]' : 'bg-[#e4ba70]'"></span>
+                        <span x-text="course.status === 'completed' ? 'Completed' : 'In Progress'"></span>
+                    </span>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" x-text="course.title"></h1>
+                <p class="text-sm text-slate-200/90 max-w-2xl leading-relaxed" x-text="course.description"></p>
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-200">
+                    <span class="inline-flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:user-check" class="text-sm text-[#e4ba70]"></iconify-icon>
+                        Trainer: <strong class="text-white" x-text="course.trainer"></strong>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:clock" class="text-sm text-[#2ab2e0]"></iconify-icon>
+                        Duration: <strong class="text-white" x-text="course.duration"></strong>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <iconify-icon icon="lucide:calendar" class="text-sm text-[#70bf47]"></iconify-icon>
+                        Enrolled: <strong class="text-white" x-text="course.enrolledDate"></strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Course Completion Card -->
+            <div class="lg:col-span-4">
+                <div class="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 p-5 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-200">Overall Completion</span>
+                        <span class="text-2xl font-bold text-[#e4ba70]" x-text="course.progress + '%'"></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-700"
+                             :class="course.progress === 100 ? 'bg-[#70bf47]' : 'bg-gradient-to-r from-[#e4ba70] to-[#2ab2e0]'"
+                             :style="`width: ${course.progress}%`"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-200 pt-1">
+                        <span x-text="`${completedLessonsCount}/${totalLessonsCount} lessons done`"></span>
+                        <span x-text="`${completedQuizzesCount}/${totalQuizzesCount} quizzes passed`"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Course Stats Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 ring-1 ring-slate-900/5 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#1968b2]/10 text-[#1968b2] flex items-center justify-center shrink-0">
+                <iconify-icon icon="lucide:layers" class="text-2xl"></iconify-icon>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Modules</p>
+                <p class="text-xl font-bold text-[#182F5A]" x-text="`${completedModulesCount}/${modules.length}`"></p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 ring-1 ring-slate-900/5 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#2ab2e0]/15 text-[#155b9d] flex items-center justify-center shrink-0">
+                <iconify-icon icon="lucide:file-check-2" class="text-2xl"></iconify-icon>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Content Lessons</p>
+                <p class="text-xl font-bold text-[#182F5A]" x-text="`${completedLessonsCount}/${totalLessonsCount}`"></p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 ring-1 ring-slate-900/5 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#e4ba70]/25 text-amber-800 flex items-center justify-center shrink-0">
+                <iconify-icon icon="lucide:help-circle" class="text-2xl"></iconify-icon>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Quiz Avg</p>
+                <p class="text-xl font-bold text-[#182F5A]" x-text="course.quizScore"></p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 ring-1 ring-slate-900/5 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#70bf47]/15 text-[#4d932b] flex items-center justify-center shrink-0">
+                <iconify-icon icon="lucide:award" class="text-2xl"></iconify-icon>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Certificate</p>
+                <p class="text-sm font-bold text-[#182F5A]" x-text="course.certificateReady ? 'Ready to Download' : 'Locked'"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Main Layout: Modules & Lessons Curriculum + Course Info Sidebar -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-7 items-start">
+
+     <!-- Left 2 Columns: Content & Quiz Module Cards -->
+        <section class="xl:col-span-2 space-y-5">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#182F5A] tracking-tight">Course Curriculum</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Browse all Content and Quiz modules. Select a module to jump straight into its lessons or assessment.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 items-start">
+
+                <!-- Card 1: Course Content -->
+                <div class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 bg-gradient-to-r from-[#182F5A] to-[#1968b2] text-white flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-[#9ce3fa] flex items-center justify-center shrink-0">
+                                <iconify-icon icon="lucide:book-open" class="text-xl"></iconify-icon>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold leading-tight">Course Content</h3>
+                                <p class="text-[11px] text-slate-200/90" x-text="`${contentModules.length} modules • ${contentLessonsCount} lessons`"></p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold"
+                              x-text="`${completedContentModulesCount}/${contentModules.length}`"></span>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        <template x-for="(mod, idx) in contentModules" :key="mod.id">
+                            <div class="p-4 sm:p-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3.5">
+                                <div class="min-w-0 space-y-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#1968b2]/10 text-[#1968b2]"
+                                              x-text="`Module ${idx + 1}`"></span>
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                                            <iconify-icon icon="lucide:layers" class="text-xs text-slate-400"></iconify-icon>
+                                            <span x-text="`${mod.lessons.length} lessons`"></span>
+                                        </span>
+                                        <span x-show="moduleCompletedCount(mod) === mod.lessons.length"
+                                              class="inline-flex items-center gap-1 text-[10px] font-bold text-[#4d932b] bg-[#70bf47]/15 px-1.5 py-0.5 rounded-md">
+                                            <iconify-icon icon="lucide:check" class="text-[10px]"></iconify-icon>
+                                            Done
+                                        </span>
+                                    </div>
+
+                                    <h4 class="text-sm font-bold text-[#182F5A] leading-snug" x-text="mod.title"></h4>
+
+                                    <div class="flex items-center gap-2 pt-0.5">
+                                        <div class="flex-1 max-w-[140px] h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-500"
+                                                 :class="moduleCompletedCount(mod) === mod.lessons.length ? 'bg-[#70bf47]' : 'bg-[#1968b2]'"
+                                                 :style="`width: ${mod.lessons.length ? Math.round((moduleCompletedCount(mod) / mod.lessons.length) * 100) : 0}%`"></div>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-500"
+                                              x-text="`${moduleCompletedCount(mod)}/${mod.lessons.length}`"></span>
+                                    </div>
+                                </div>
+
+                                <a :href="mod.url || (mod.lessons[0]?.url ?? '#')"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#182F5A] hover:bg-[#1968b2] text-white text-xs font-semibold shrink-0 shadow-sm transition">
+                                    <iconify-icon icon="lucide:book-open-check" class="text-sm text-[#e4ba70]"></iconify-icon>
+                                    Read
+                                </a>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Card 2: Course Quiz -->
+                <div class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 bg-gradient-to-r from-[#182F5A] to-[#2c4d82] text-white flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#e4ba70]/20 text-[#e4ba70] flex items-center justify-center shrink-0">
+                                <iconify-icon icon="lucide:clipboard-check" class="text-xl"></iconify-icon>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold leading-tight">Course Quiz</h3>
+                                <p class="text-[11px] text-slate-200/90" x-text="`${quizModules.length} modules • ${quizLessonsCount} assessments`"></p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-[#e4ba70]/20 text-[#e4ba70] text-[11px] font-bold"
+                              x-text="`${completedQuizModulesCount}/${quizModules.length}`"></span>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        <template x-for="(mod, idx) in quizModules" :key="mod.id">
+                            <div class="p-4 sm:p-5 hover:bg-amber-50/30 transition flex items-center justify-between gap-3.5">
+                                <div class="min-w-0 space-y-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#e4ba70]/25 text-amber-900"
+                                              x-text="`Quiz ${idx + 1}`"></span>
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                                            <iconify-icon icon="lucide:help-circle" class="text-xs text-amber-700"></iconify-icon>
+                                            <span x-text="`${mod.lessons.length} items`"></span>
+                                        </span>
+                                        <span x-show="moduleCompletedCount(mod) === mod.lessons.length"
+                                              class="inline-flex items-center gap-1 text-[10px] font-bold text-[#4d932b] bg-[#70bf47]/15 px-1.5 py-0.5 rounded-md">
+                                            <iconify-icon icon="lucide:check" class="text-[10px]"></iconify-icon>
+                                            Passed
+                                        </span>
+                                    </div>
+
+                                    <h4 class="text-sm font-bold text-[#182F5A] leading-snug" x-text="mod.title"></h4>
+
+                                    <div class="flex items-center gap-2 pt-0.5">
+                                        <div class="flex-1 max-w-[140px] h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-500"
+                                                 :class="moduleCompletedCount(mod) === mod.lessons.length ? 'bg-[#70bf47]' : 'bg-[#e4ba70]'"
+                                                 :style="`width: ${mod.lessons.length ? Math.round((moduleCompletedCount(mod) / mod.lessons.length) * 100) : 0}%`"></div>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-500"
+                                              x-text="`${moduleCompletedCount(mod)}/${mod.lessons.length}`"></span>
+                                    </div>
+                                </div>
+
+                                <a :href="mod.url || (mod.lessons[0]?.url ?? '#')"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e4ba70] hover:bg-[#d8ab5b] text-[#182F5A] text-xs font-bold shrink-0 shadow-sm transition">
+                                    <iconify-icon icon="lucide:external-link" class="text-sm"></iconify-icon>
+                                    Open
+                                </a>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Right Sidebar: Course Information, Materials & Certificate -->
+        <aside class="space-y-5">
+            <!-- Course Details Card -->
+            <div class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm p-5 space-y-4">
+                <h2 class="text-base font-bold text-[#182F5A] flex items-center gap-2">
+                    <iconify-icon icon="lucide:info" class="text-base text-[#1968b2]"></iconify-icon>
+                    Course Information
+                </h2>
+
+                <dl class="space-y-3 text-xs">
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                        <dt class="text-slate-500">Course Code</dt>
+                        <dd class="font-bold text-[#182F5A]" x-text="course.code"></dd>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                        <dt class="text-slate-500">Package Tier</dt>
+                        <dd class="font-semibold text-[#155b9d]" x-text="course.tier"></dd>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                        <dt class="text-slate-500">Delivery Mode</dt>
+                        <dd class="font-semibold text-[#182F5A]" x-text="course.deliveryMode"></dd>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                        <dt class="text-slate-500">Passing Score</dt>
+                        <dd class="font-semibold text-[#182F5A]" x-text="course.passingScore"></dd>
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                        <dt class="text-slate-500">Order Reference</dt>
+                        <dd class="font-mono font-semibold text-slate-700" x-text="course.orderId"></dd>
+                    </div>
+                </dl>
+            </div>
+
+            <!-- Study Materials -->
+            <div class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-[#182F5A] flex items-center gap-2">
+                        <iconify-icon icon="lucide:folder-open" class="text-base text-[#1968b2]"></iconify-icon>
+                        Study Materials
+                    </h2>
+                    <span class="text-[11px] font-semibold text-slate-400" x-text="`${course.materials.length} files`"></span>
+                </div>
+
+                <div class="space-y-2.5">
+                    <template x-for="file in course.materials" :key="file.name">
+                        <a :href="file.url"
+                           class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/80 hover:bg-slate-100/80 ring-1 ring-slate-200/70 transition group">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-[#eb1d26]/10 text-[#eb1d26] flex items-center justify-center shrink-0">
+                                    <iconify-icon icon="lucide:file-text" class="text-base"></iconify-icon>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-semibold text-[#182F5A] truncate group-hover:text-[#1968b2]" x-text="file.name"></p>
+                                    <p class="text-[10px] text-slate-500" x-text="file.meta"></p>
+                                </div>
+                            </div>
+                            <iconify-icon icon="lucide:download" class="text-sm text-slate-400 group-hover:text-[#1968b2] shrink-0"></iconify-icon>
+                        </a>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Certificate Status -->
+            <div class="rounded-2xl bg-gradient-to-br from-[#182F5A] to-[#15457a] p-5 text-white space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 text-[#e4ba70] flex items-center justify-center shrink-0">
+                        <iconify-icon icon="lucide:award" class="text-xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold">Course Certificate</h3>
+                        <p class="text-[11px] text-slate-300" x-text="course.certificateReady ? 'Issued and ready to download' : 'Complete all modules & quizzes to unlock'"></p>
+                    </div>
+                </div>
+
+                <template x-if="course.certificateReady">
+                    <a :href="course.certificateUrl"
+                       class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#e4ba70] hover:bg-[#d8ab5b] text-[#182F5A] text-xs font-bold transition">
+                        <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
+                        Download Certificate (PDF)
+                    </a>
+                </template>
+                <template x-if="!course.certificateReady">
+                    <div class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/10 text-slate-300 text-xs font-semibold">
+                        <iconify-icon icon="lucide:lock" class="text-sm"></iconify-icon>
+                        <span x-text="`${course.progress}% Completed`"></span>
+                    </div>
+                </template>
+            </div>
+        </aside>
+    </div>
+
+</main>
 @endsection
+
+@push('scripts')
+<script>
+    function courseDetailPage() {
+        return {
+            course: {
+                code: 'HLTAID011',
+                tier: 'Gold Tier',
+                title: 'Provide First Aid & CPR',
+                description: 'Comprehensive training covering emergency scene management, CPR, AED operation, bleeding control, fractures, and medical emergencies.',
+                status: 'in_progress',
+                progress: 63,
+                quizScore: '92%',
+                trainer: 'Sarah Jenkins',
+                duration: '6 Hours',
+                enrolledDate: 'Dec 12, 2026',
+                deliveryMode: 'Blended (Online + Practical)',
+                passingScore: '80% Minimum',
+                orderId: '#ORD-9041',
+                certificateReady: false,
+                certificateUrl: '#',
+                resourcesUrl: '#materials',
+                materials: [
+                    { name: 'Student Handbook 2026.pdf', meta: 'PDF • 2.4 MB', url: '#' },
+                    { name: 'CPR Quick Reference Sheet.pdf', meta: 'PDF • 1.1 MB', url: '#' },
+                    { name: 'Emergency Action Plan.pdf', meta: 'PDF • 920 KB', url: '#' }
+                ]
+            },
+            modules: [
+                {
+                    id: 1,
+                    type: 'content',
+                    title: 'DRSABCD Action Plan & Scene Safety',
+                    url: '#',
+                    lessons: [
+                        { id: 101, title: 'Assessing Danger & Response', format: 'Video + Reading', duration: '12 min', completed: true, url: '#' },
+                        { id: 102, title: 'Calling Emergency Services', format: 'Interactive Guide', duration: '8 min', completed: true, url: '#' },
+                        { id: 103, title: 'Airway & Breathing Checks', format: 'Video Lesson', duration: '15 min', completed: true, url: '#' }
+                    ]
+                },
+                {
+                    id: 2,
+                    type: 'quiz',
+                    title: 'Module 1 Checkpoint Assessment',
+                    url: '#',
+                    lessons: [
+                        { id: 201, title: 'DRSABCD Knowledge Quiz', format: 'MCQ Quiz', duration: '10 min', completed: true, score: '95%', url: '#' },
+                        { id: 202, title: 'Scenario Triage Check', format: 'Case Quiz', duration: '12 min', completed: false, score: null, url: '#' }
+                    ]
+                },
+                {
+                    id: 3,
+                    type: 'content',
+                    title: 'CPR & Defibrillator (AED) Operations',
+                    url: '#',
+                    lessons: [
+                        { id: 301, title: 'Adult & Child Compression Technique', format: 'Video Lesson', duration: '18 min', completed: true, url: '#' },
+                        { id: 302, title: 'Pad Placement & AED Prompts', format: 'Slide Deck', duration: '10 min', completed: false, url: '#' },
+                        { id: 303, title: 'Post-Resuscitation Care', format: 'Reading', duration: '7 min', completed: false, url: '#' }
+                    ]
+                },
+                {
+                    id: 4,
+                    type: 'quiz',
+                    title: 'Final CPR & Emergency Quiz',
+                    url: '#',
+                    lessons: [
+                        { id: 401, title: 'Final Theory Exam', format: 'Proctored Quiz', duration: '25 min', completed: false, score: null, url: '#' }
+                    ]
+                }
+            ],
+            get contentModules() {
+                return this.modules.filter(m => m.type === 'content');
+            },
+            get quizModules() {
+                return this.modules.filter(m => m.type === 'quiz');
+            },
+            get contentLessonsCount() {
+                return this.contentModules.reduce((sum, m) => sum + m.lessons.length, 0);
+            },
+            get quizLessonsCount() {
+                return this.quizModules.reduce((sum, m) => sum + m.lessons.length, 0);
+            },
+            get totalLessonsCount() {
+                return this.modules.reduce((sum, m) => sum + m.lessons.length, 0);
+            },
+            get completedLessonsCount() {
+                return this.modules.reduce((sum, m) => sum + m.lessons.filter(l => l.completed).length, 0);
+            },
+            get totalQuizzesCount() {
+                return this.quizLessonsCount;
+            },
+            get completedQuizzesCount() {
+                return this.quizModules.reduce((sum, m) => sum + m.lessons.filter(l => l.completed).length, 0);
+            },
+            get completedModulesCount() {
+                return this.modules.filter(m => m.lessons.length > 0 && m.lessons.every(l => l.completed)).length;
+            },
+            get completedContentModulesCount() {
+                return this.contentModules.filter(m => m.lessons.length > 0 && m.lessons.every(l => l.completed)).length;
+            },
+            get completedQuizModulesCount() {
+                return this.quizModules.filter(m => m.lessons.length > 0 && m.lessons.every(l => l.completed)).length;
+            },
+            moduleCompletedCount(module) {
+                return module.lessons.filter(l => l.completed).length;
+            },
+            resumeNextLesson() {
+                for (const mod of this.modules) {
+                    const next = mod.lessons.find(l => !l.completed);
+                    if (next) {
+                        window.location.href = next.url;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+</script>
+@endpush
