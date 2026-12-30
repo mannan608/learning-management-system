@@ -24,41 +24,7 @@ class AuthController extends Controller
             'title' => 'Login',
         ]);
     }
-
-    // public function login(Request $request): RedirectResponse
-    // {
-    //     $credentials = $request->validate([
-    //         'email' => ['required', 'email'],
-    //         'password' => ['required', 'string'],
-    //         'remember' => ['nullable', 'boolean'],
-    //     ]);
-
-    //     $remember = (bool) ($credentials['remember'] ?? false);
-    //     unset($credentials['remember']);
-
-    //     if (! Auth::attempt($credentials, $remember)) {
-    //         throw ValidationException::withMessages([
-    //             'email' => __('auth.failed'),
-    //         ]);
-    //     }
-
-    //     $request->session()->regenerate();
-
-    //     if (! $request->user()->isActive() || ! $request->user()->rolePrefix()) {
-    //         Auth::logout();
-
-    //         $request->session()->invalidate();
-    //         $request->session()->regenerateToken();
-
-    //         throw ValidationException::withMessages([
-    //             'email' => 'Your account is not ready for access. Please contact support.',
-    //         ]);
-    //     }
-
-    //     return redirect()->route('role.dashboard', [
-    //         'role' => $request->user()->rolePrefix(),
-    //     ]);
-    // }
+    
 
     public function login(Request $request): RedirectResponse
     {

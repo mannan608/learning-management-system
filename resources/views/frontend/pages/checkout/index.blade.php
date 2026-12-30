@@ -14,7 +14,7 @@
                 </svg>
                 <p class="text-sm font-medium text-amber-900">
                     If you are a returning student, please
-                    <a href="#" class="font-bold underline decoration-amber-400 underline-offset-2 hover:text-amber-700">
+                    <a href="{{ route('login') }}" class="font-bold underline decoration-amber-400 underline-offset-2 hover:text-amber-700">
                         log in first
                     </a>
                     to access your existing profile before proceeding.
@@ -269,7 +269,7 @@
 
                             <div class="flex items-center justify-center gap-2 text-sm text-slate-500 sm:justify-end">
                                 <span>Already enrolled?</span>
-                                <a href="#" class="inline-flex items-center gap-1 font-bold text-sky-700 transition hover:text-rose-600">
+                                <a href="{{ route('login') }}" class="inline-flex items-center gap-1 font-bold text-sky-700 transition hover:text-rose-600">
                                     Sign In
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
