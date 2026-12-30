@@ -109,9 +109,10 @@ window.addEventListener('resize', checkMobile);">
     {{-- preloader end --}}
 
     @yield('content')
-
+ <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js" defer></script>
+    @stack('scripts')
 </body>
 
-@stack('scripts')
+
 
 </html>
