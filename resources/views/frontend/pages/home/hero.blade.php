@@ -67,10 +67,10 @@
                             d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
                     </svg>
                 </span>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Nationally Recognised First
+                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-700">First
                     Aid Training</span>
             </div>
-            <ul class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+            <ul class="hidden sm:flex flex-wrap items-center gap-2.5 text-xs font-bold">
                 @foreach ([['Same-Day PDF Certificate', 'bg-emerald-50 border-emerald-200 text-emerald-700', 'bg-emerald-500'], ['Hands-On Manikin Practice', 'bg-sky-50 border-sky-200 text-sky-700', 'bg-sky-500'], ['Practical, Focused Classes', 'bg-amber-50 border-amber-200 text-amber-800', 'bg-amber-500']] as [$label, $pill, $dot])
                     <li class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 {{ $pill }}">
                         <span class="h-2 w-2 rounded-full {{ $dot }}"
@@ -184,8 +184,7 @@
         <ul x-show="course.includes_cpr?.length" class="flex flex-wrap gap-2">
             <template x-for="item in (course.includes_cpr ?? [])" :key="item">
                 <li class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm">
-                    <iconify-icon icon="lucide:check-circle-2" class="text-sm text-[#70bf47]" aria-hidden="true"></iconify-icon>
-                    <span x-text="item"></span>
+                   <span x-text="item"></span>
                 </li>
             </template>
         </ul>

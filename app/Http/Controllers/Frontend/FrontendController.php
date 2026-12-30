@@ -58,7 +58,7 @@ class FrontendController extends Controller
             'code' => $course->code ?: 'COURSE',
             'name' => $course->name,
             'price' => $this->priceLabel($course->sale_price ?? $course->price),
-            'tagline' => Str::limit(strip_tags((string) $course->description), 130),
+            'tagline' => $course->description,
             'url' => url('courses/'.$course->slug),
             'includes_cpr' => array_slice(array_values((array) $course->includes_cpr), 0, 3),
             'hint' => $course->is_enrollment_open ? '✔ Enrolment Open' : 'Enrolment Closed',

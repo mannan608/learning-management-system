@@ -7,6 +7,7 @@
     <x-frontend.seo-meta />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js" defer></script>
 
     <!-- Theme Store -->
     <script>
