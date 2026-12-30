@@ -19,7 +19,7 @@
                         <!-- Confirmation Badge -->
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-xs">
                             <span class="h-2 w-2 rounded-full bg-amber-300"></span>
-                            Seat Reserved &amp; Confirmed
+                            Enrollment Received · Payment {{ ucfirst($enrollment->latestPayment?->status ?? 'pending') }}
                         </span>
 
                         <!-- Big Checkmark Icon -->
@@ -30,10 +30,10 @@
                         </div>
 
                         <h1 class="text-3xl font-black tracking-tight text-white sm:text-4xl">
-                            Payment Successful!
+                            Enrollment received
                         </h1>
                         <p class="mt-2.5 text-base font-medium text-emerald-50 sm:text-lg">
-                            Your First Aid &amp; CPR training seat is officially locked in.
+                            Your selected training seat has been reserved. Payment remains pending until it is confirmed.
                         </p>
                     </div>
                 </div>
@@ -46,16 +46,16 @@
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <span class="inline-block rounded-md bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
-                                    HLTAID011
+                                    {{ $enrollment->courseSlot->course->code ?: 'COURSE' }}
                                 </span>
                                 <p class="mt-1.5 text-lg font-black text-slate-900 sm:text-xl">
-                                    Provide First Aid &amp; CPR
+                                    {{ $enrollment->courseSlot->course->name }}
                                 </p>
                             </div>
                             <div class="text-left sm:text-right">
                                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Booking ID</p>
                                 <p class="mt-0.5 font-mono text-base font-extrabold text-emerald-700">
-                                    #ENR-001042
+                                    #{{ $enrollment->reference }}
                                 </p>
                             </div>
                         </div>
@@ -72,7 +72,7 @@
                                 </span>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Date</p>
-                                    <p class="mt-0.5 font-bold text-slate-800">Saturday, 19 December 2026</p>
+                                    <p class="mt-0.5 font-bold text-slate-800">{{ $enrollment->courseSlot->training_date?->format('l, d F Y') ?? 'Date TBA' }}</p>
                                 </div>
                             </div>
 
@@ -85,7 +85,11 @@
                                 </span>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Time</p>
-                                    <p class="mt-0.5 font-bold text-slate-800">9:00 AM &ndash; 2:30 PM</p>
+                                    <p class="mt-0.5 font-bold text-slate-800">
+                                        {{ $enrollment->courseSlot->start_time ? \Carbon\Carbon::parse($enrollment->courseSlot->start_time)->format('g:i A') : '' }}
+                                        @if ($enrollment->courseSlot->start_time && $enrollment->courseSlot->end_time) &ndash; @endif
+                                        {{ $enrollment->courseSlot->end_time ? \Carbon\Carbon::parse($enrollment->courseSlot->end_time)->format('g:i A') : '' }}
+                                    </p>
                                 </div>
                             </div>
 
@@ -101,8 +105,10 @@
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Location</p>
                                     <p class="mt-0.5 font-bold leading-snug text-slate-800">
-                                        Sydney CBD Training Center<br>
-                                        <span class="text-xs font-medium text-slate-500">Level 4, 210 George Street, Sydney NSW 2000</span>
+                                        {{ $enrollment->courseSlot->trainingCenter?->name ?? 'Training Centre' }}<br>
+                                        @if ($enrollment->courseSlot->trainingCenter?->address)
+                                            <span class="text-xs font-medium text-slate-500">{{ $enrollment->courseSlot->trainingCenter->address }}</span>
+                                        @endif
                                     </p>
                                 </div>
                             </div>
@@ -115,8 +121,8 @@
                                     </svg>
                                 </span>
                                 <div>
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Amount Paid</p>
-                                    <p class="mt-0.5 text-base font-black text-emerald-700">$135.00 AUD</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Amount Due</p>
+                                    <p class="mt-0.5 text-base font-black text-emerald-700">${{ number_format((float) $enrollment->line_total, 2) }} AUD</p>
                                 </div>
                             </div>
                         </div>
@@ -130,20 +136,20 @@
                         <ul class="mt-2 space-y-1.5 text-xs font-medium text-amber-950">
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                Check your inbox (<span class="font-bold">alex.morgan@example.com</span>) for your receipt and online pre-study link.
+                                Enrollment reference <span class="font-bold">{{ $enrollment->reference }}</span> is saved for {{ $enrollment->student->user->email }}. Payment method: {{ str($enrollment->latestPayment?->payment_method ?? '')->replace('_', ' ')->title() }}.
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                Complete the short online theory module before arriving at the training center.
+                                Your payment is currently pending; the training center will confirm it according to the selected payment method.
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                Arrive 10 minutes early with photo ID and wear comfortable clothing for floor CPR practice.
+                                Receipt reference: {{ $enrollment->receipt?->receipt_number ?? 'Being prepared' }}.
                             </li>
                         </ul>
                     </div>
 
-                    <!-- Action Buttons -->
+                     <!-- Action Buttons -->
                     <div class="mt-8 flex flex-col gap-3.5 sm:flex-row">
                         <a href="#"
                             class="flex-1 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-6 py-4 text-center text-sm font-extrabold text-white shadow-lg shadow-rose-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.99]">
@@ -162,7 +168,7 @@
 
                     <!-- Secondary Navigation Link -->
                     <div class="mt-7 text-center">
-                        <a href="#"
+                        <a href="{{ route('courses') }}"
                             class="inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 transition hover:text-rose-600">
                             <span>&larr;</span>
                             <span>Browse More First Aid Courses</span>

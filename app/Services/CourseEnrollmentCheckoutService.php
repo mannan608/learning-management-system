@@ -30,6 +30,7 @@ class CourseEnrollmentCheckoutService
 
             abort_unless($course->status === 'active' && (bool) $course->is_enrollment_open, 422, 'Course enrollment is closed.');
             abort_unless($slot->status === 'active', 422, 'This slot is not active.');
+            abort_if($slot->training_date && $slot->training_date->isBefore(today()), 422, 'This slot date has passed.');
 
             $now = now();
             abort_if($slot->booking_open_at && $now->lt($slot->booking_open_at), 422, 'Booking for this slot has not opened yet.');
@@ -37,6 +38,13 @@ class CourseEnrollmentCheckoutService
 
             $user = $this->resolveUser($data, $existingUser);
             $student = Student::firstOrCreate(['user_id' => $user->id]);
+
+            if (empty($student->first_name)) {
+                $student->first_name = $data['first_name'];
+            }
+            if (empty($student->last_name)) {
+                $student->last_name = $data['last_name'];
+            }
 
             if (! $student->date_of_birth && ! empty($data['date_of_birth'])) {
                 $student->date_of_birth = $data['date_of_birth'];
@@ -63,37 +71,36 @@ class CourseEnrollmentCheckoutService
 
             abort_unless($reserved === 1, 409, 'Not enough seats available in this slot.');
 
-            $unitPrice = (float) $slot->price;
+            $unitPrice = (float) ($slot->price ?? $course->sale_price ?? $course->price ?? 0);
             $lineTotal = round($unitPrice * $quantity, 2);
 
-        
-
             $enrollment = Enrollment::create([
-                'enrollment_batch_id' => $batch->id,
                 'student_id' => $student->id,
                 'course_slot_id' => $slot->id,
                 'seats' => $quantity,
                 'unit_price' => $unitPrice,
                 'line_total' => $lineTotal,
                 'reference' => $this->generateReference('ENRI'),
-                'status' => 'confirmed',
+                'status' => 'pending',
                 'enrolled_at' => $now,
             ]);
 
             Payment::create([
-                'enrollment_batch_id' => $batch->id,
                 'enrollment_id' => $enrollment->id,
                 'student_id' => $student->id,
                 'amount' => $lineTotal,
                 'currency' => 'AUD',
                 'payment_method' => $data['payment_method'] ?? null,
                 'status' => 'pending',
+                'notes' => collect([
+                    filled($data['voucher_code'] ?? null) ? 'Voucher code: '.$data['voucher_code'] : null,
+                    filled($data['purchase_order_ref'] ?? null) ? 'Purchase order: '.$data['purchase_order_ref'] : null,
+                ])->filter()->implode("\n") ?: null,
             ]);
 
             Receipt::create([
                 'receipt_number' => $this->generateReference('RCP'),
                 'student_id' => $student->id,
-                'enrollment_batch_id' => $batch->id,
                 'enrollment_id' => $enrollment->id,
                 'amount' => $lineTotal,
                 'payment_status' => 'pending',
@@ -106,7 +113,6 @@ class CourseEnrollmentCheckoutService
                 'student.user',
                 'courseSlot.course',
                 'courseSlot.trainingCenter',
-                'enrollmentBatch',
                 'payments',
                 'receipt',
             ]);
@@ -136,7 +142,8 @@ class CourseEnrollmentCheckoutService
             'phone' => $data['phone'] ?? null,
             'status' => 'active',
             'primary_role_id' => $studentRole->id,
-            'password' => Hash::make(Str::random(32)),
+            'password' => Hash::make('12345678'),
+
         ]);
 
         $user->assignRole($studentRole);
@@ -148,8 +155,7 @@ class CourseEnrollmentCheckoutService
     {
         do {
             $reference = $prefix . '-' . strtoupper(Str::random(10));
-        } while (DB::table('enrollment_batches')->where('reference', $reference)->exists()
-            || DB::table('enrollments')->where('reference', $reference)->exists()
+        } while (DB::table('enrollments')->where('reference', $reference)->exists()
             || DB::table('receipts')->where('receipt_number', $reference)->exists());
 
         return $reference;

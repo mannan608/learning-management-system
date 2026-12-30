@@ -7,6 +7,7 @@ use App\Models\Course\CourseSlot;
 use App\Models\Invoice\Receipt;
 use App\Models\Payment\Payment;
 use App\Models\Student;
+use App\Models\TrainingCenter;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -64,6 +65,11 @@ class Enrollment extends Model
     public function courseSlot(): BelongsTo
     {
         return $this->belongsTo(CourseSlot::class);
+    }
+
+     public function traningCenter(): BelongsTo
+    {
+        return $this->belongsTo(TrainingCenter::class);
     }
 
     public function slot(): BelongsTo

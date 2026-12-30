@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Course\Course;
 use App\Models\Course\CourseSlot;
+use App\Models\Enrollment\Enrollment;
+use App\Services\CourseEnrollmentCheckoutService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class CheckoutController extends Controller
 {
@@ -44,10 +48,44 @@ class CheckoutController extends Controller
      return view('frontend.pages.checkout.index', compact('course', 'slot', 'coursePrice', 'slotLabel'));
    }
 
-   public function checkout(){
+   public function checkout(Request $request, CourseEnrollmentCheckoutService $checkoutService)
+   {
+     $data = $request->validate([
+       'course_id' => ['required', 'integer', 'exists:courses,id'],
+       'slot_id' => ['required', 'integer', 'exists:course_slots,id'],
+       'first_name' => ['required', 'string', 'max:100'],
+       'last_name' => ['required', 'string', 'max:100'],
+       'date_of_birth' => ['required', 'date', 'before:today'],
+       'email' => ['required', 'email', 'max:255'],
+       'email_confirmation' => ['required', 'email', 'same:email'],
+       'phone' => ['required', 'string', 'max:30'],
+       'usi' => ['required', 'string', 'max:20'],
+       'voucher_code' => ['nullable', 'string', 'max:100'],
+       'purchase_order_ref' => ['nullable', 'string', 'max:100'],
+       'payment_method' => ['required', Rule::in(['bank_transfer', 'cash'])],
+       'terms' => ['accepted'],
+     ]);
 
+     try {
+       $enrollment = $checkoutService->checkout($data, $request->user());
+     } catch (HttpExceptionInterface $exception) {
+       return back()
+         ->withInput()
+         ->withErrors(['checkout' => $exception->getMessage()]);
+     }
+
+     return redirect()->route('success')->with('checkout_enrollment_id', $enrollment->id);
    }
-    public function success(){
-     return view('frontend.pages.checkout.success');
+
+    public function success(Request $request)
+    {
+     $enrollmentId = $request->session()->pull('checkout_enrollment_id');
+     abort_unless($enrollmentId, 404);
+
+     $enrollment = Enrollment::query()
+       ->with(['student.user', 'courseSlot.course', 'courseSlot.trainingCenter', 'latestPayment', 'receipt'])
+       ->findOrFail($enrollmentId);
+
+     return view('frontend.pages.checkout.success', compact('enrollment'));
    }
 }

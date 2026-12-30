@@ -29,7 +29,7 @@
                             {{ $enrollment?->courseSlot?->course?->name ?? '—' }}
                             @if ($enrollment?->courseSlot)
                                 <div class="text-xs text-gray-500"><span
-                                        class="font-bold">{{ $enrollment->courseSlot->title }}</span>
+                                        class="font-bold"> {{ $enrollment->courseSlot->title }}</span>
                                     ({{ \Carbon\Carbon::parse($enrollment->courseSlot->training_date)->format('d M, Y') }})
                                 </div>
                             @endif

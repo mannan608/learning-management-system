@@ -74,7 +74,18 @@
                         <span>All fields marked with <span class="font-bold text-rose-600">*</span> are required to complete your application</span>
                     </div>
 
-                    <form method="POST" action="#" class="space-y-7">
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+                            <p class="font-bold">Please correct the following and submit again:</p>
+                            <ul class="mt-1 list-inside list-disc">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('checkout.submit') }}" class="space-y-7">
                         @csrf
 
                         <input type="hidden" name="course_id" value="{{ $course->id }}">
@@ -86,7 +97,7 @@
                                 <label class="block text-sm font-bold text-slate-800">
                                     First Name <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" name="first_name" value="Alex" placeholder="First name" required
+                                <input type="text" name="first_name" value="{{ old('first_name') }}" placeholder="First name" required
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                             </div>
 
@@ -94,7 +105,7 @@
                                 <label class="block text-sm font-bold text-slate-800">
                                     Surname <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" name="last_name" value="Morgan" placeholder="Surname" required
+                                <input type="text" name="last_name" value="{{ old('last_name') }}" placeholder="Surname" required
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                             </div>
                         </div>
@@ -104,7 +115,7 @@
                             <label class="block text-sm font-bold text-slate-800">
                                 Date of Birth <span class="text-rose-500">*</span>
                             </label>
-                            <input type="date" name="date_of_birth" value="1995-06-15" required
+                            <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                         </div>
 
@@ -114,7 +125,7 @@
                                 <label class="block text-sm font-bold text-slate-800">
                                     E-mail Address <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="email" name="email" value="alex.morgan@example.com" placeholder="email address" required
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="email address" required
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
 
                                 <div class="mt-2 flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3">
@@ -134,7 +145,7 @@
                                 <label class="block text-sm font-bold text-slate-800">
                                     Enter E-mail Again <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="email" name="email_confirmation" value="alex.morgan@example.com" placeholder="email address again" required
+                                <input type="email" name="email_confirmation" value="{{ old('email_confirmation') }}" placeholder="email address again" required
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                             </div>
                         </div>
@@ -144,7 +155,7 @@
                             <label class="block text-sm font-bold text-slate-800">
                                 Mobile Phone Number <span class="text-rose-500">*</span>
                             </label>
-                            <input type="tel" name="phone" value="0412 345 678" placeholder="mobile number" required
+                            <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="mobile number" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                         </div>
 
@@ -153,7 +164,7 @@
                             <label class="block text-sm font-bold text-slate-800">
                                 U.S.I. <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" name="usi" value="ABC1234567" placeholder="USI" required
+                            <input type="text" name="usi" value="{{ old('usi') }}" placeholder="USI" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
                             <p class="mt-2 text-xs text-slate-500">
                                 If you do not yet have your USI,
@@ -169,7 +180,7 @@
                                 <label class="block text-sm font-semibold text-slate-700">
                                     Voucher Code <span class="font-normal text-slate-400">(optional)</span>
                                 </label>
-                                <input type="text" name="voucher_code" value="" placeholder="voucher code"
+                                <input type="text" name="voucher_code" value="{{ old('voucher_code') }}" placeholder="voucher code"
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-sky-500 focus:bg-white focus:ring-0 focus:ring-sky-500/20 focus:outline-none">
                             </div>
 
@@ -177,7 +188,7 @@
                                 <label class="block text-sm font-semibold text-slate-700">
                                     Purchase Order Ref. <span class="font-normal text-slate-400">(optional)</span>
                                 </label>
-                                <input type="text" name="purchase_order_ref" value="" placeholder="p.o. reference"
+                                <input type="text" name="purchase_order_ref" value="{{ old('purchase_order_ref') }}" placeholder="p.o. reference"
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-sky-500 focus:bg-white focus:ring-0 focus:ring-sky-500/20 focus:outline-none">
                             </div>
                         </div>
@@ -186,7 +197,7 @@
                         <div class="pt-1">
                             <label class="group flex cursor-pointer items-start gap-3">
                                 <div class="relative mt-0.5 shrink-0">
-                                    <input type="checkbox" name="terms" value="1" class="peer sr-only" required>
+                                    <input type="checkbox" name="terms" value="1" class="peer sr-only" required @checked(old('terms'))>
                                     <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 border-slate-300 bg-white transition-all duration-200 group-hover:border-rose-400 peer-checked:border-rose-600 peer-checked:bg-rose-600 peer-focus:ring-0 peer-focus:ring-rose-500/30">
                                     </div>
                                     <svg class="pointer-events-none absolute top-1/2 left-1/2 hidden h-3 w-3 -translate-x-1/2 -translate-y-1/2 text-white peer-checked:block"
@@ -222,7 +233,7 @@
                                     </div>
                                     <div>
                                         <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Amount Due</p>
-                                        <p class="text-2xl font-black text-slate-900">$135.00</p>
+                                    <p class="text-2xl font-black text-slate-900">${{ number_format((float) ($slot->price ?? $course->sale_price ?? $course->price ?? 0), 2) }} AUD</p>
                                     </div>
                                 </div>
                                 <span class="rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-extrabold text-emerald-800">
@@ -236,12 +247,11 @@
                                 </label>
                                 <select name="payment_method" required
                                     class="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 transition focus:border-rose-500 focus:bg-white focus:ring-0 focus:ring-rose-500/20 focus:outline-none">
-                                    <option value="" disabled selected>Select payment method</option>
-                                    <option value="visa">Visa</option>
-                                    <option value="mastercard">Mastercard</option>
-                                    <option value="bank_transfer">Bank Transfer</option>
-                                    <option value="cash">Cash</option>
+                                    <option value="" disabled @selected(old('payment_method') === null)>Select payment method</option>
+                                    <option value="bank_transfer" @selected(old('payment_method') === 'bank_transfer')>Bank Transfer</option>
+                                    <option value="cash" @selected(old('payment_method') === 'cash')>Cash</option>
                                 </select>
+                                <p class="text-xs text-slate-500">Enrollment and payment are recorded as pending until the selected payment is confirmed.</p>
                             </div>
                         </div>
 
@@ -249,13 +259,13 @@
 
                         <!-- Actions -->
                         <div class="flex flex-col items-stretch justify-between gap-4 pt-2 sm:flex-row sm:items-center">
-                            <a href="{{route('success')}}"
+                            <button type="submit"
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-rose-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.99]">
-                                <span>Continue to Checkout</span>
+                                <span>Submit Enrollment</span>
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                                 </svg>
-                            </a>
+                            </button>
 
                             <div class="flex items-center justify-center gap-2 text-sm text-slate-500 sm:justify-end">
                                 <span>Already enrolled?</span>

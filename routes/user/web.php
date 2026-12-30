@@ -35,7 +35,7 @@ Route::get('/courses', [CourseController::class, 'index'])->name('courses');
 Route::get('/course-details', [CourseController::class, 'show'])->name('course.show');
 
 // Checkout receives the selected course and slot IDs as query parameters.
-Route::get('/course', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::get('/course', [CheckoutController::class, 'checkOut'])->name('checkout');
+Route::get('/course', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/course/checkout', [CheckoutController::class, 'checkout'])->name('checkout.submit');
 Route::get('/success', [CheckoutController::class, 'success'])->name('success');
 

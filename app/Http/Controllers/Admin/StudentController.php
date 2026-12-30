@@ -38,14 +38,14 @@ class StudentController extends Controller
 
             'enrollments:id,student_id,course_slot_id,seats,unit_price,line_total,reference,status',
 
-            'enrollments.courseSlot:id,course_id,title,training_date,start_time,end_time',
+            'enrollments.courseSlot:id,course_id,title,training_date,start_time,end_time,training_center_id',
 
             'enrollments.courseSlot.course:id,course_category_id,name,code',
         ])
         ->latest()
         ->paginate(20);
 
-        // return $students;
+        return $students;
 
 
     return view('backend.pages.students.index', compact('students'));
