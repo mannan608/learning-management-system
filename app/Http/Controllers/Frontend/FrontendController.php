@@ -40,7 +40,7 @@ class FrontendController extends Controller
             'heroData' => (object) $heroCourses->mapWithKeys(fn (array $course) => [
                 $course['id'] => [
                     ...collect($course)->only([
-                        'name', 'price', 'tagline', 'url', 'includes_cpr', 'centers', 'slots', 'isOpen',
+                        'name', 'price', 'tagline', 'url', 'image', 'includes_cpr', 'centers', 'slots', 'isOpen',
                     ])->all(),
                     ...collect($course['theme'])->only(['badgeBg', 'cardBorder', 'pillBg'])->all(),
                 ],
@@ -60,6 +60,7 @@ class FrontendController extends Controller
             'price' => $this->priceLabel($course->sale_price ?? $course->price),
             'tagline' => $course->description,
             'url' => url('courses/'.$course->slug),
+            'image' => $course->thumbnail ? asset($course->thumbnail) : 'https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=900&q=80',
             'includes_cpr' => array_slice(array_values((array) $course->includes_cpr), 0, 3),
             'hint' => $course->is_enrollment_open ? '✔ Enrolment Open' : 'Enrolment Closed',
             'isOpen' => (bool) $course->is_enrollment_open,

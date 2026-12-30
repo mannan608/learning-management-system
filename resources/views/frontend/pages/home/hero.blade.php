@@ -127,81 +127,98 @@
                 </div>
 
                 {{-- Course snapshot --}}
-               {{-- Course snapshot (uses the heroBooking Alpine scope) --}}
-<div :class="course.cardBorder" x-show="course.name" class="mt-4 rounded-2xl border p-5 shadow-md transition-all duration-300">
-    {{-- Header --}}
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-            <h3 class="text-base font-black tracking-tight text-[#182F5A]" x-text="course.name"></h3>
-            <span :class="course.badgeBg" class="inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-extrabold">
-                <span class="opacity-75">AUD</span>
-                <span x-text="course.price"></span>
-            </span>
-        </div>
-
-        {{-- One centre: top-right corner --}}
-        <template x-if="locations.length === 1">
-            <div class="flex items-center gap-2 rounded-xl border border-[#1968b2]/15 bg-[#1968b2]/[0.04] px-3 py-1.5 text-right">
-                <iconify-icon icon="lucide:building-2" class="text-base text-[#1968b2]" aria-hidden="true"></iconify-icon>
-                <div class="leading-tight">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Training Center</p>
-                    <p class="text-xs font-extrabold text-[#182F5A]" x-text="course.centers?.[0]?.name ?? locations[0]"></p>
-                </div>
-            </div>
-        </template>
-    </div>
-
-    <p class="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600" x-text="course.tagline"></p>
-
-    <div class="mt-3.5 border-t border-slate-200/80 pt-3.5">
-        {{-- Two or more centres: full block --}}
-        <div x-show="locations.length > 1" x-cloak class="mb-3.5">
-            <div class="flex items-center justify-between">
-                <p class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#182F5A]">
-                    <iconify-icon icon="lucide:building-2" class="text-sm text-[#1968b2]" aria-hidden="true"></iconify-icon>
-                    <span>Training Centers</span>
-                </p>
-                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600" x-text="`${(course.centers ?? []).length} locations`"></span>
-            </div>
-
-            <ul class="mt-2 flex flex-wrap gap-2">
-                <template x-for="center in (course.centers ?? [])" :key="center.id">
-                    <li class="min-w-[190px] flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-extrabold text-[#182F5A]" x-text="center.name"></p>
-                            <span class="rounded-full bg-[#70bf47]/15 px-2 py-0.5 text-[10px] font-bold text-[#3f7a20]"
-                                  x-text="`${center.slotsCount} ${center.slotsCount === 1 ? 'Slot' : 'Slots'}`"></span>
+                {{-- Course snapshot (uses the heroBooking Alpine scope) --}}
+                <div :class="course.cardBorder" x-show="course.name"
+                    class="mt-4 rounded-2xl border p-5 shadow-md transition-all duration-300">
+                    {{-- Header --}}
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="text-base font-black tracking-tight text-[#182F5A]" x-text="course.name"></h3>
+                            <span :class="course.badgeBg"
+                                class="inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-extrabold">
+                                <span class="opacity-75">AUD</span>
+                                <span x-text="course.price"></span>
+                            </span>
                         </div>
-                        <p x-show="center.sessions" class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                            <iconify-icon icon="lucide:clock" class="text-[#2ab2e0]" aria-hidden="true"></iconify-icon>
-                            <span x-text="center.sessions"></span>
+
+                        {{-- One centre: top-right corner --}}
+                        <template x-if="locations.length === 1">
+                            <div
+                                class="flex items-center gap-2 rounded-xl border border-[#1968b2]/15 bg-[#1968b2]/[0.04] px-3 py-1.5 text-right">
+                                <iconify-icon icon="lucide:building-2" class="text-base text-[#1968b2]"
+                                    aria-hidden="true"></iconify-icon>
+                                <div class="leading-tight">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Training
+                                        Center</p>
+                                    <p class="text-xs font-extrabold text-[#182F5A]"
+                                        x-text="course.centers?.[0]?.name ?? locations[0]"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <p class="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600"
+                        x-text="course.tagline"></p>
+
+                    <div class="mt-3.5 border-t border-slate-200/80 pt-3.5">
+                        {{-- Two or more centres: full block --}}
+                        <div x-show="locations.length > 1" x-cloak class="mb-3.5">
+                            <div class="flex items-center justify-between">
+                                <p class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#182F5A]">
+                                    <iconify-icon icon="lucide:building-2" class="text-sm text-[#1968b2]"
+                                        aria-hidden="true"></iconify-icon>
+                                    <span>Training Centers</span>
+                                </p>
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600"
+                                    x-text="`${(course.centers ?? []).length} locations`"></span>
+                            </div>
+
+                            <ul class="mt-2 flex flex-wrap gap-2">
+                                <template x-for="center in (course.centers ?? [])" :key="center.id">
+                                    <li
+                                        class="min-w-[190px] flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="text-xs font-extrabold text-[#182F5A]" x-text="center.name"></p>
+                                            <span
+                                                class="rounded-full bg-[#70bf47]/15 px-2 py-0.5 text-[10px] font-bold text-[#3f7a20]"
+                                                x-text="`${center.slotsCount} ${center.slotsCount === 1 ? 'Slot' : 'Slots'}`"></span>
+                                        </div>
+                                        <p x-show="center.sessions"
+                                            class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                                            <iconify-icon icon="lucide:clock" class="text-[#2ab2e0]"
+                                                aria-hidden="true"></iconify-icon>
+                                            <span x-text="center.sessions"></span>
+                                        </p>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <ul x-show="course.includes_cpr?.length" class="flex flex-wrap gap-2">
+                            <template x-for="item in (course.includes_cpr ?? [])" :key="item">
+                                <li
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm">
+                                    <span x-text="item"></span>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    {{-- Footer --}}
+                    <div
+                        class="mt-4 flex flex-col gap-3 border-t border-slate-200/80 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                            <iconify-icon icon="lucide:info" class="shrink-0 text-sm text-[#1968b2]"
+                                aria-hidden="true"></iconify-icon>
+                            <span>Note: Price may vary by slot and training center.</span>
                         </p>
-                    </li>
-                </template>
-            </ul>
-        </div>
-
-        <ul x-show="course.includes_cpr?.length" class="flex flex-wrap gap-2">
-            <template x-for="item in (course.includes_cpr ?? [])" :key="item">
-                <li class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm">
-                   <span x-text="item"></span>
-                </li>
-            </template>
-        </ul>
-    </div>
-
-    {{-- Footer --}}
-    <div class="mt-4 flex flex-col gap-3 border-t border-slate-200/80 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <p class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-            <iconify-icon icon="lucide:info" class="shrink-0 text-sm text-[#1968b2]" aria-hidden="true"></iconify-icon>
-            <span>Note: Price may vary by slot and training center.</span>
-        </p>
-        <a :href="course.url" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1968b2] to-[#155b9d] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#155b9d] hover:to-[#182F5A] focus:outline-none focus:ring-2 focus:ring-[#2ab2e0]/50">
-            <span>View More Details</span>
-            <iconify-icon icon="lucide:arrow-right" class="text-sm" aria-hidden="true"></iconify-icon>
-        </a>
-    </div>
-</div>
+                        <a :href="course.url"
+                            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1968b2] to-[#155b9d] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#155b9d] hover:to-[#182F5A] focus:outline-none focus:ring-2 focus:ring-[#2ab2e0]/50">
+                            <span>View More Details</span>
+                            <iconify-icon icon="lucide:arrow-right" class="text-sm" aria-hidden="true"></iconify-icon>
+                        </a>
+                    </div>
+                </div>
 
                 {{-- 3-step journey --}}
                 <ol class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -223,8 +240,8 @@
                 <div
                     class="relative overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-rose-950/10">
                     <div class="relative h-56 w-full overflow-hidden bg-slate-900">
-                        <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=900&q=80"
-                            alt="Instructor guiding a student through CPR chest compressions" width="900"
+                        <img :src="course.image"
+                            :alt="`${course.name ?? 'Course'} training`" width="900"
                             height="600" fetchpriority="high" class="h-full w-full object-cover object-center">
                         <div
                             class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-rose-950/25 to-transparent">
