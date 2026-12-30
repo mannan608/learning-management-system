@@ -266,7 +266,7 @@
                     </div>
 
                     <div class="bg-white p-6 sm:p-7">
-                        <form action="{{ route('checkout') }}" method="GET" class="space-y-4">
+                        <form action="{{ route('checkout.index') }}" method="GET" class="space-y-4">
                             <div>
                                 <label for="hero-course"
                                     class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Selected

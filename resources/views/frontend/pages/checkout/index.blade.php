@@ -39,16 +39,16 @@
                                 Training Enrolment
                             </span>
                             <span class="rounded-full bg-rose-500/20 border border-rose-400/30 px-3 py-1 text-xs font-bold text-rose-200">
-                                4 Spots Remaining
+                                {{ $slot->available_seats }} {{ \Illuminate\Support\Str::plural('Spot', $slot->available_seats) }} Remaining
                             </span>
                         </div>
 
                         <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">
-                            HLTAID011 &mdash; Provide First Aid &amp; CPR ($135)
+                            {{ $course->code }} &mdash; {{ $course->name }} ({{ $coursePrice }})
                         </h1>
 
                         <p class="mt-2 text-xs font-bold tracking-wide text-amber-300 sm:text-sm">
-                            Slot: Sat, 19 Dec &bull; 9:00 AM &ndash; 2:30 PM
+                            Slot: {{ $slotLabel }}
                         </p>
 
                         <div class="mt-4 flex items-center gap-3 text-slate-200">
@@ -60,7 +60,7 @@
                                         d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 </svg>
                             </div>
-                            <span class="text-sm font-semibold">Sydney CBD Training Center</span>
+                            <span class="text-sm font-semibold">{{ $slot->trainingCenter?->name ?? 'Training Centre' }}</span>
                         </div>
                     </div>
                 </div>
@@ -77,8 +77,8 @@
                     <form method="POST" action="#" class="space-y-7">
                         @csrf
 
-                        <input type="hidden" name="course_id" value="1">
-                        <input type="hidden" name="slot_id" value="101">
+                        <input type="hidden" name="course_id" value="{{ $course->id }}">
+                        <input type="hidden" name="slot_id" value="{{ $slot->id }}">
 
                         <!-- Name Fields -->
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">

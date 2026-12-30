@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Course\Course;
 use App\Models\Course\CourseSlot;
 use App\Models\Enrollment\Enrollment;
-use App\Models\Enrollment\EnrollmentBatch;
 use App\Models\Invoice\Receipt;
 use App\Models\Payment\Payment;
 use App\Models\Student;
@@ -67,16 +66,7 @@ class CourseEnrollmentCheckoutService
             $unitPrice = (float) $slot->price;
             $lineTotal = round($unitPrice * $quantity, 2);
 
-            $batch = EnrollmentBatch::create([
-                'reference' => $this->generateReference('ENR'),
-                'student_id' => $student->id,
-                'seats_total' => $quantity,
-                'total_amount' => $lineTotal,
-                'payment_status' => 'pending',
-                'status' => 'confirmed',
-                'payment_method' => $data['payment_method'] ?? null,
-                'notes' => $data['notes'] ?? null,
-            ]);
+        
 
             $enrollment = Enrollment::create([
                 'enrollment_batch_id' => $batch->id,
