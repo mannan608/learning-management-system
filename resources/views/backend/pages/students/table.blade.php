@@ -28,9 +28,14 @@
                         <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
                             {{ $enrollment?->courseSlot?->course?->name ?? '—' }}
                             @if ($enrollment?->courseSlot)
-                                <div class="text-xs text-gray-500"><span
-                                        class="font-bold"> {{ $enrollment->courseSlot->title }}</span>
-                                    ({{ \Carbon\Carbon::parse($enrollment->courseSlot->training_date)->format('d M, Y') }})
+                                <div class="text-xs text-gray-500">
+                                    <span class="font-bold">{{ $enrollment->courseSlot->title }}</span>
+                                    @if ($enrollment->courseSlot->training_date)
+                                        ({{ $enrollment->courseSlot->training_date->format('d M, Y') }})
+                                    @endif
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Training center: {{ $enrollment->courseSlot->trainingCenter?->name ?? '—' }}
                                 </div>
                             @endif
                         </td>
