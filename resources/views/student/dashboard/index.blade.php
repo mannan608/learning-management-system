@@ -290,7 +290,7 @@
 
                             <div class="mt-6 flex flex-col md:flex-row gap-6">
 
-                                <a href="{{ route('student.course-details', $course) }}"
+                                <a href=""
                                     class="w-full md:w-1/2 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 font-medium text-sm rounded-lg transition-colors flex items-center justify-center gap-2">
 
                                     Open course

@@ -13,9 +13,9 @@
     return Application::configure(basePath: dirname(__DIR__))
         ->withRouting(
             web: [
+                __DIR__ . '/../routes/student/web.php',
                 __DIR__ . '/../routes/admin/web.php',
                 __DIR__ . '/../routes/user/web.php',
-                __DIR__ . '/../routes/student/web.php',
             ],
 
             commands: __DIR__ . '/../routes/console.php',
