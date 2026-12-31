@@ -134,8 +134,7 @@
                 <span>Go Back</span>
             </button>
 
-            <a href="https://liacollege.edu.au/student/e-learning-portal/lessons?course=1&amp;module=module-one"
-                target="_blank" rel="noopener noreferrer"
+            <a href="{{ route('student.learning-portal.launch') }}"
                 class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5
                        bg-[#182F5A] hover:bg-[#122344] active:scale-[0.99]
                        text-white font-semibold text-sm sm:text-[15px]

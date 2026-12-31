@@ -263,8 +263,8 @@
 
                         <div class="divide-y divide-slate-100">
                             <template x-for="(mod, idx) in quizModules" :key="mod.id">
-                                <div
-                                    class="p-4 sm:p-5 hover:bg-amber-50/30 transition flex items-center justify-between gap-3.5">
+                                <div @click="window.location.href = '{{ route('student.quiz-module', ['courseId' => $course->id, 'moduleId' => '__MODULE_ID__']) }}'.replace('__MODULE_ID__', mod.id)"
+                                    class="p-4 sm:p-5 hover:bg-amber-50/30 transition flex items-center justify-between gap-3.5 cursor-pointer">
                                     <div class="min-w-0 space-y-1.5">
                                         <div class="flex items-center gap-2">
                                             <span
@@ -299,7 +299,7 @@
                                         </div>
                                     </div>
 
-                                    <a :href="mod.url || (mod.lessons[0]?.url ?? '#')"
+                                    <a @click.stop :href="'{{ route('student.quiz-module', ['courseId' => $course->id, 'moduleId' => '__MODULE_ID__']) }}'.replace('__MODULE_ID__', mod.id)"
                                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e4ba70] hover:bg-[#d8ab5b] text-[#182F5A] text-xs font-bold shrink-0 shadow-sm transition">
                                         <iconify-icon icon="lucide:external-link" class="text-sm"></iconify-icon>
                                         Open

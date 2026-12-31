@@ -3,6 +3,7 @@
 use App\Http\Controllers\Student\ContentModuleController;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\EnrollCourseController;
+use App\Http\Controllers\Student\LearningPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('student')
@@ -13,8 +14,14 @@ Route::prefix('student')
         Route::get('/enroll-courses', [EnrollCourseController::class, 'index'])->name('enroll-courses');
         Route::get('/enroll-course/{courseId}', [EnrollCourseController::class, 'show'])->name('enroll-course');
 
+        //Course Content Module
         Route::get('/course/{courseId}/content', [ContentModuleController::class, 'index'])
             ->name('course.content');
 
-       
+        //Course Quiz Module
+        Route::get('/course/{courseId}/quiz/{moduleId}', [LearningPortalController::class, 'index'])
+            ->name('quiz-module');
+
+        Route::get('/learning-portal', [LearningPortalController::class, 'eLearningPortal'])
+            ->name('learning-portal.launch');
     });
