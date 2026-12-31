@@ -125,8 +125,7 @@
                         @endforelse
                     </div>
                 </div>
-
-                {{-- Course snapshot --}}
+            
                 {{-- Course snapshot (uses the heroBooking Alpine scope) --}}
                 <div :class="course.cardBorder" x-show="course.name"
                     class="mt-4 rounded-2xl border p-5 shadow-md transition-all duration-300">

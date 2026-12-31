@@ -45,26 +45,43 @@ class CheckoutController extends Controller
      $slotLabel = ($slot->training_date?->format('D, d M Y') ?? 'Date TBA')
        .($slotTime ? ' • '.$slotTime : '');
 
-     return view('frontend.pages.checkout.index', compact('course', 'slot', 'coursePrice', 'slotLabel'));
+     $student = $request->user()?->student;
+     $isLoggedIn = $request->user() !== null;
+
+     return view('frontend.pages.checkout.index', compact('course', 'slot', 'coursePrice', 'slotLabel', 'student', 'isLoggedIn'));
    }
 
    public function checkout(Request $request, CourseEnrollmentCheckoutService $checkoutService)
    {
+     $isLoggedIn = $request->user() !== null;
      $data = $request->validate([
        'course_id' => ['required', 'integer', 'exists:courses,id'],
        'slot_id' => ['required', 'integer', 'exists:course_slots,id'],
-       'first_name' => ['required', 'string', 'max:100'],
-       'last_name' => ['required', 'string', 'max:100'],
-       'date_of_birth' => ['required', 'date', 'before:today'],
-       'email' => ['required', 'email', 'max:255'],
-       'email_confirmation' => ['required', 'email', 'same:email'],
-       'phone' => ['required', 'string', 'max:30'],
-       'usi' => ['required', 'string', 'max:20'],
+       'first_name' => [$isLoggedIn ? 'nullable' : 'required', 'string', 'max:100'],
+       'last_name' => [$isLoggedIn ? 'nullable' : 'required', 'string', 'max:100'],
+       'date_of_birth' => [$isLoggedIn ? 'nullable' : 'required', 'date', 'before:today'],
+       'email' => [$isLoggedIn ? 'nullable' : 'required', 'email', 'max:255'],
+       'email_confirmation' => [$isLoggedIn ? 'nullable' : 'required', 'email', 'same:email'],
+       'phone' => [$isLoggedIn ? 'nullable' : 'required', 'string', 'max:30'],
+       'usi' => [$isLoggedIn ? 'nullable' : 'required', 'string', 'max:20'],
        'voucher_code' => ['nullable', 'string', 'max:100'],
        'purchase_order_ref' => ['nullable', 'string', 'max:100'],
        'payment_method' => ['required', Rule::in(['bank_transfer', 'cash'])],
        'terms' => ['accepted'],
      ]);
+
+     if ($request->user()) {
+       $student = $request->user()->student;
+       $nameParts = preg_split('/\s+/', trim((string) $request->user()->name), 2) ?: [];
+       $data = array_merge($data, [
+         'first_name' => $student?->first_name ?: ($nameParts[0] ?? ''),
+         'last_name' => $student?->last_name ?: ($nameParts[1] ?? ''),
+         'date_of_birth' => $student?->date_of_birth?->format('Y-m-d'),
+         'email' => $request->user()->email,
+         'phone' => $request->user()->phone ?? $student?->mobile_phone,
+         'usi' => $student?->usi,
+       ]);
+     }
 
      try {
        $enrollment = $checkoutService->checkout($data, $request->user());

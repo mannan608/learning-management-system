@@ -7,6 +7,7 @@
         <div class="mx-auto max-w-3xl">
 
             <!-- Return Student Notice -->
+            @if (!$isLoggedIn)
             <div class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 shadow-xs">
                 <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -20,6 +21,11 @@
                     to access your existing profile before proceeding.
                 </p>
             </div>
+            @else
+            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
+                You are signed in as {{ $student?->first_name ?: auth()->user()->name }}. Your student profile will be used for this enrollment.
+            </div>
+            @endif
 
             <!-- Main Enrolment Card -->
             <div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl">
@@ -91,7 +97,8 @@
                         <input type="hidden" name="course_id" value="{{ $course->id }}">
                         <input type="hidden" name="slot_id" value="{{ $slot->id }}">
 
-                        <!-- Name Fields -->
+                    @guest
+                    <!-- Name Fields -->
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div class="space-y-2">
                                 <label class="block text-sm font-bold text-slate-800">
@@ -173,6 +180,8 @@
                                 </a>.
                             </p>
                         </div>
+
+                    @endguest
 
                         <!-- Voucher Code & Purchase Order Ref -->
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">

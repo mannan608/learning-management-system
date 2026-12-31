@@ -46,6 +46,15 @@ class CourseEnrollmentCheckoutService
                 $student->last_name = $data['last_name'];
             }
 
+            if (empty($student->student_id)) {
+                $student->student_id = 'STU-' . str_pad(
+                    (string) $student->id,
+                    6,
+                    '0',
+                    STR_PAD_LEFT
+                );
+            }
+
             if (! $student->date_of_birth && ! empty($data['date_of_birth'])) {
                 $student->date_of_birth = $data['date_of_birth'];
             }
@@ -93,8 +102,8 @@ class CourseEnrollmentCheckoutService
                 'payment_method' => $data['payment_method'] ?? null,
                 'status' => 'pending',
                 'notes' => collect([
-                    filled($data['voucher_code'] ?? null) ? 'Voucher code: '.$data['voucher_code'] : null,
-                    filled($data['purchase_order_ref'] ?? null) ? 'Purchase order: '.$data['purchase_order_ref'] : null,
+                    filled($data['voucher_code'] ?? null) ? 'Voucher code: ' . $data['voucher_code'] : null,
+                    filled($data['purchase_order_ref'] ?? null) ? 'Purchase order: ' . $data['purchase_order_ref'] : null,
                 ])->filter()->implode("\n") ?: null,
             ]);
 
@@ -155,8 +164,10 @@ class CourseEnrollmentCheckoutService
     {
         do {
             $reference = $prefix . '-' . strtoupper(Str::random(10));
-        } while (DB::table('enrollments')->where('reference', $reference)->exists()
-            || DB::table('receipts')->where('receipt_number', $reference)->exists());
+        } while (
+            DB::table('enrollments')->where('reference', $reference)->exists()
+            || DB::table('receipts')->where('receipt_number', $reference)->exists()
+        );
 
         return $reference;
     }
