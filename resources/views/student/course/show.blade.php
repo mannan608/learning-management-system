@@ -1,7 +1,7 @@
 @extends('student.layouts.app')
 
 @section('content')
-    <main x-data="courseDetailPage()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <main x-data="courseDetailPage()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <!-- 1. Breadcrumb & Top Actions -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -172,7 +172,8 @@
                 <div class="grid grid-cols-1 gap-5 items-start">
 
                     <!-- Card 1: Course Content -->
-                    <div class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm overflow-hidden">
+                    <div @click="window.location.href = '{{ route('student.course.content', ['courseId' => $course->id]) }}'"
+                        class="bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm overflow-hidden cursor-pointer">
                         <div
                             class="px-5 py-4 bg-gradient-to-r from-[#182F5A] to-[#1968b2] text-white flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -212,7 +213,9 @@
                                             </span>
                                         </div>
 
-                                        <h4 class="text-sm font-bold text-[#182F5A] leading-snug" x-text="mod.title"></h4>
+                                        <h4 @click.stop="window.location.href = '{{ route('student.course.content', ['courseId' => $course->id]) }}?module_id=' + (idx + 1)"
+                                            class="text-sm font-bold text-[#182F5A] leading-snug cursor-pointer hover:text-[#1968b2] transition"
+                                            x-text="mod.title"></h4>
 
                                         <div class="flex items-center gap-2 pt-0.5">
                                             <div
@@ -228,7 +231,7 @@
                                         </div>
                                     </div>
 
-                                    <a :href="mod.url || (mod.lessons[0]?.url ?? '#')"
+                                    <a @click.stop :href="'{{ route('student.course.content', ['courseId' => $course->id]) }}?module_id=' + (idx + 1)"
                                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#182F5A] hover:bg-[#1968b2] text-white text-xs font-semibold shrink-0 shadow-sm transition">
                                         <iconify-icon icon="lucide:book-open-check"
                                             class="text-sm text-[#e4ba70]"></iconify-icon>
@@ -411,7 +414,7 @@
     </main>
 @endsection
 
-@push('scripts')
+
     <script>
         function courseDetailPage() {
             return {
@@ -602,4 +605,4 @@
             }
         }
     </script>
-@endpush
+

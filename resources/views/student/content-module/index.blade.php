@@ -6,7 +6,7 @@
         <!-- Category Quick-Jump Tabs -->
         <div id="category-tabs" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
             <button onclick="scrollToCategory(1)" data-category-id="1"
-                class="category-tab group w-full text-left p-4 sm:p-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:border-brand-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                class="category-tab group w-full text-left p-4 sm:p-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:border-brand-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-0 focus:ring-brand-500/40">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
                         <span class="font-bold text-sm tracking-wide">AP</span>
@@ -30,7 +30,7 @@
             </button>
 
             <button onclick="scrollToCategory(2)" data-category-id="2"
-                class="category-tab group w-full text-left p-4 sm:p-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:border-brand-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                class="category-tab group w-full text-left p-4 sm:p-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:border-brand-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-0 focus:ring-brand-500/40">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
                         <span class="font-bold text-sm tracking-wide">DC</span>
@@ -169,7 +169,7 @@
 
                                 <div class="shrink-0 sm:pl-4">
                                     <a href="https://liacollege.edu.au/student/rows/5/download" target="_blank"
-                                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1">
+                                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 active:scale-[0.99] transition-all focus:outline-none focus:ring-0 focus:ring-brand-500 focus:ring-offset-1">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                         </svg>
@@ -295,7 +295,7 @@
 
                                 <div class="shrink-0 sm:pl-4">
                                     <a href="https://liacollege.edu.au/student/rows/8/download" target="_blank"
-                                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1">
+                                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 active:scale-[0.99] transition-all focus:outline-none focus:ring-0 focus:ring-brand-500 focus:ring-offset-1">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                         </svg>
@@ -310,3 +310,43 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const moduleId = new URLSearchParams(window.location.search).get('module_id');
+
+            if (!moduleId) return;
+
+            document.querySelectorAll('.category-tab, .category-section').forEach((element) => {
+                const elementId = element.dataset.categoryId || element.id.replace('category-', '');
+                element.classList.toggle('hidden', elementId !== moduleId);
+            });
+        });
+
+        function scrollToCategory(id) {
+        const target = document.getElementById(`category-${id}`);
+        if (!target) return;
+
+        // Smooth scroll to the section (respects your existing scroll-mt-24 class)
+        target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+        // Optional: update active ring on the clicked tab
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            const isActive = tab.dataset.categoryId === String(id);
+            tab.classList.toggle('border-brand-500', isActive);
+            tab.classList.toggle('ring-0', isActive);
+            tab.classList.toggle('ring-brand-500/30', isActive);
+        });
+
+        // Optional: brief highlight pulse on the target section
+        target.classList.add('ring-0', 'ring-brand-500/40');
+        setTimeout(() => {
+            target.classList.remove('ring-0', 'ring-brand-500/40');
+        }, 1200);
+    }
+    </script>
+@endpush

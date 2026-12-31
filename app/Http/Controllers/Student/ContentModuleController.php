@@ -8,14 +8,10 @@ use Illuminate\View\View;
 
 class ContentModuleController extends Controller
 {
-    public function dashboard(): View
+    public function index(int $courseId): View
     {
         $student = Auth::user()->student;
         abort_unless($student, 403, 'Student profile not found.');
-        $enrollments = $student->enrollments()
-            ->with(['slot.course'])
-            ->latest('enrolled_at')
-            ->get();
 
         return view('student.content-module.index');
     }
