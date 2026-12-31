@@ -32,7 +32,7 @@ Route::get('/payment-policy', [FrontendController::class, 'paymentPolicy'])->nam
 
 //courses
 Route::get('/courses', [CourseController::class, 'index'])->name('courses');
-Route::get('/course-details', [CourseController::class, 'show'])->name('course.show');
+Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('course.show');
 
 // Checkout receives the selected course and slot IDs as query parameters.
 Route::get('/course', [CheckoutController::class, 'index'])->name('checkout');
