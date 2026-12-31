@@ -416,16 +416,16 @@
         function courseDetailPage() {
             return {
                 course: {
-                    code: 'HLTAID011',
-                    tier: 'Gold Tier',
-                    title: 'Provide First Aid & CPR',
-                    description: 'Comprehensive training covering emergency scene management, CPR, AED operation, bleeding control, fractures, and medical emergencies.',
+                    code: @js($course->code),
+                    tier: 'Enrolled',
+                    title: @js($course->name),
+                    description: @js($course->description ?? ''),
                     status: 'in_progress',
                     progress: 63,
                     quizScore: '92%',
-                    trainer: 'Sarah Jenkins',
-                    duration: '6 Hours',
-                    enrolledDate: 'Dec 12, 2026',
+                    trainer: @js($course->trainers->pluck('name')->join(', ') ?: 'Not assigned'),
+                    duration: @js($course->duration ?? 'Not specified'),
+                    enrolledDate: @js($enrollment->enrolled_at?->format('M j, Y') ?? '—'),
                     deliveryMode: 'Blended (Online + Practical)',
                     passingScore: '80% Minimum',
                     orderId: '#ORD-9041',

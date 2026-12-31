@@ -137,9 +137,18 @@
                 </div>
 
                 <!-- Course Cards Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4" :class="visibleCourses.length === 1 ? 'md:grid-cols-1' : 'md:grid-cols-2'">
+                    <div x-show="visibleCourses.length === 0" x-cloak
+                        class="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+                        <iconify-icon :icon="courseTab === 'completed' ? 'lucide:check-circle-2' : 'lucide:book-open'"
+                            class="text-3xl text-slate-300"></iconify-icon>
+                        <h3 class="mt-3 text-sm font-bold text-[#182F5A]"
+                            x-text="courseTab === 'completed' ? 'No completed courses yet' : 'No active courses yet'"></h3>
+                        <p class="mt-1 text-xs text-slate-500"
+                            x-text="courseTab === 'completed' ? 'Your completed courses will appear here.' : 'Your active enrollments will appear here.'"></p>
+                    </div>
                     <template x-for="course in visibleCourses" :key="course.id">
-                        <article 
+                        <article @click="window.location.href = '{{ route('student.enroll-course', ['courseId' => '__COURSE_ID__']) }}'.replace('__COURSE_ID__', course.id)"
                             class="group cursor-pointer bg-white rounded-2xl ring-1 ring-slate-900/5 shadow-sm hover:shadow-md hover:ring-[#1968b2]/35 transition-all flex flex-col overflow-hidden">
                        
                             <div class="p-5 flex-1 flex flex-col gap-4">
@@ -326,7 +335,21 @@
                 courseTab: 'active',
                 selectedCourse: null,
                 drawerTab: 'overview',
-                courses: [{
+                courses: @js($enrollments->map(fn ($enrollment) => [
+                    'id' => $enrollment->courseSlot?->course?->id,
+                    'code' => $enrollment->courseSlot?->course?->code ?? 'Course',
+                    'tier' => 'Enrolled',
+                    'title' => $enrollment->courseSlot?->course?->name ?? 'Course',
+                    'completedModules' => 0,
+                    'totalModules' => $enrollment->courseSlot?->course?->modules?->count() ?? 0,
+                    'progress' => 0,
+                    'status' => 'in_progress',
+                    'quizScore' => '—',
+                    'pendingCount' => 0,
+                    'certificateCount' => 0,
+                    'resources' => [],
+                ])->filter(fn ($course) => $course['id'] !== null)->unique('id')->values()),
+                /* courses: [{
                         id: 1,
                         code: 'HLTAID011',
                         tier: 'Gold Tier',
@@ -442,7 +465,7 @@
                             url: '#'
                         }]
                     }
-                ],
+                ], */
                 events: [{
                         id: 1,
                         month: 'Jan',
