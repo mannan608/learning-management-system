@@ -16,7 +16,7 @@ class MenuStudentPortal
             [
                 'icon' => 'forms',
                 'name' => 'My Courses',
-                'path' => 'student/courses',
+                'path' => 'student/enroll-courses',
             ],
 
              [
