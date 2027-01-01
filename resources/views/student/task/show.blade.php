@@ -74,7 +74,7 @@
 
             {{-- Breadcrumb Back Link --}}
             <div class="mb-6">
-                <a href="{{ '#' /* route('student.tasks.index', $assignment->course) */ }}"
+                <a href="{{ route('student.tasks.index', ['course' => $assignment->course->id]) }}"
                    class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#1968b2] transition-colors">
                     <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
                     <span>Back to Assignments</span>
@@ -303,7 +303,7 @@
                             @endif
 
                             @if ($canSubmit)
-                                <a href="{{ '#' /* route('student.tasks.submit', ['course' => $assignment->course, 'assignment' => $assignment]) */ }}"
+                                <a href="{{ route('student.tasks.submit', ['course' => $assignment->course->id, 'assignment' => $assignment->id]) }}"
                                    class="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1968b2] hover:bg-[#155b9d] active:scale-[0.99] text-white text-sm font-semibold shadow-xs transition-all">
                                     <iconify-icon icon="{{ $submission ? 'lucide:rotate-ccw' : 'lucide:upload' }}" class="text-base"></iconify-icon>
                                     <span>{{ $submission ? 'Resubmit Assignment' : 'Submit Assignment' }}</span>

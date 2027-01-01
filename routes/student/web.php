@@ -26,5 +26,9 @@ Route::prefix('student')
         Route::get('/learning-portal', [LearningPortalController::class, 'eLearningPortal'])
             ->name('learning-portal.launch');
 
-        Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
+        Route::prefix('tasks')->name('tasks.')->group(function () {
+            Route::get('/{course?}', [TaskController::class, 'index'])->name('index');
+            Route::get('/{course}/{assignment}', [TaskController::class, 'show'])->name('show');
+            Route::get('/{course}/{assignment}/submit', [TaskController::class, 'submit'])->name('submit');
+        });
     });

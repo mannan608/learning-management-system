@@ -4,6 +4,7 @@
     @php
         // Remove this block once passing real $course and $assignments from your controller
         $course = (object) [
+            'id' => 1,
             'name' => 'HLTAID011 – Provide First Aid & CPR',
             'code' => 'HLTAID011',
         ];
@@ -324,14 +325,14 @@
                                         </div>
                                     @endif
 
-                                    <a href="{{ '#' /* route('student.tasks.show', ['course' => $course, 'assignment' => $assignment]) */ }}"
+                                    <a href="{{ route('student.tasks.show', ['course' => $course->id, 'assignment' => $assignment->id]) }}"
                                        class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:text-[#182F5A] active:scale-[0.98] transition-all">
                                         <iconify-icon icon="lucide:eye" class="text-base text-slate-500"></iconify-icon>
                                         <span>View</span>
                                     </a>
 
                                     @if ($canSubmit)
-                                        <a href="{{ '#' /* route('student.tasks.submit', ['course' => $course, 'assignment' => $assignment]) */ }}"
+                                        <a href="{{ route('student.tasks.submit', ['course' => $course->id, 'assignment' => $assignment->id]) }}"
                                            class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl text-sm font-semibold text-white bg-[#1968b2] hover:bg-[#155b9d] active:scale-[0.98] shadow-xs transition-all">
                                             <iconify-icon icon="{{ $submission ? 'lucide:rotate-ccw' : 'lucide:upload' }}" class="text-base"></iconify-icon>
                                             <span>{{ $submission ? 'Resubmit' : 'Submit' }}</span>

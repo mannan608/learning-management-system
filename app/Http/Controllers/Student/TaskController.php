@@ -8,17 +8,24 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    public function index()
+    public function index(?int $course = null)
     {
         $student = Auth::user()->student;    
 
         return view('student.task.index');
     }
-  public function show()
+    public function show(int $course, int $assignment)
     {
         $student = Auth::user()->student;    
 
         return view('student.task.show');
+    }
+
+    public function submit(int $course, int $assignment)
+    {
+        $student = Auth::user()->student;    
+
+        return view('student.task.create');
     }
  
 }
