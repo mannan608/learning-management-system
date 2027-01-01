@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Student\ContentModuleController;
 use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\DocumentController;
 use App\Http\Controllers\Student\EnrollCourseController;
 use App\Http\Controllers\Student\LearningPortalController;
 use App\Http\Controllers\Student\QuizController;
@@ -40,6 +41,9 @@ Route::prefix('student')
             Route::get('/course/{course}', [QuizController::class, 'index'])->name('course');
             Route::get('/attempts/{attempt}', [QuizController::class, 'result'])->name('result');
             Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer'])->name('answer');
-            Route::get('/{quiz}/attempt', [QuizController::class, 'attempt'])->name('attempt');
+            Route::get('/{quiz}/attempt', [QuizController::class, 'attempt'])->name('attempt'); 
         });
+
+        // Document
+        Route::get('/documents', [DocumentController::class, 'dashboard'])->name('documents.dashboard');
     });
