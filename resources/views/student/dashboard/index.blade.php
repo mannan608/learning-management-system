@@ -19,7 +19,7 @@
                 <div class="lg:col-span-7 space-y-4">
                     @php
                         $hour = now()->hour;
-                        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+                        $greeting = $hour < 12 ? 'Good Morning' : ($hour < 17 ? 'Good Afternoon' : 'Good Evening');
                         $firstName = explode(' ', auth()->user()->name ?? 'Alex')[0];
                     @endphp
 
@@ -38,7 +38,7 @@
 
                     <div class="space-y-1.5">
                         <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
-                            {{ $greeting }}, <span class="text-[#e4ba70]">{{ $firstName }}</span>
+                            {{ $greeting }}, <span class="text-[#e4ba70] capitalize">{{ $firstName }}</span>
                         </h1>
                         <p class="text-slate-200/90 text-sm sm:text-base max-w-xl leading-relaxed">
                             Keep your momentum going—finish your remaining modules, attend upcoming sessions, or complete
@@ -46,7 +46,7 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                    {{-- <div class="flex flex-wrap items-center gap-3 pt-1">
                         <a href="#enrolled-courses"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e4ba70] hover:bg-[#d8ab5b] text-[#182F5A] font-bold text-sm shadow-sm transition hover:-translate-y-0.5">
                             <iconify-icon icon="lucide:play" class="text-base"></iconify-icon>
@@ -60,7 +60,7 @@
                                 class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-white text-[#182F5A]"
                                 x-text="checkoutCourses.length"></span>
                         </a>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <!-- Right Frosted Snapshot Card -->
@@ -349,123 +349,7 @@
                     'certificateCount' => 0,
                     'resources' => [],
                 ])->filter(fn ($course) => $course['id'] !== null)->unique('id')->values()),
-                /* courses: [{
-                        id: 1,
-                        code: 'HLTAID011',
-                        tier: 'Gold Tier',
-                        title: 'Provide First Aid & CPR',
-                        completedModules: 5,
-                        totalModules: 8,
-                        progress: 63,
-                        status: 'in_progress',
-                        url: '#',
-                        quizScore: '92%',
-                        quizMeta: 'Top 10% • Last 5 quizzes',
-                        pendingCount: 2,
-                        pendingMeta: 'Due Jan 2 • 1 Practical, 1 Quiz',
-                        certificateCount: 0,
-                        certificateUrl: '#',
-                        tasks: [{
-                                title: 'CPR Practical Workshop',
-                                due: 'Due Jan 2, 2027',
-                                done: false
-                            },
-                            {
-                                title: 'Module 6 Theory Quiz',
-                                due: 'Due Jan 5, 2027',
-                                done: false
-                            },
-                            {
-                                title: 'Emergency Response Quiz',
-                                due: 'Completed Dec 20',
-                                done: true
-                            }
-                        ],
-                        resources: [{
-                                name: 'Student Handbook.pdf',
-                                size: 'PDF • 2.4 MB',
-                                url: '#'
-                            },
-                            {
-                                name: 'CPR Quick Reference.pdf',
-                                size: 'PDF • 1.1 MB',
-                                url: '#'
-                            }
-                        ]
-                    },
-                    {
-                        id: 2,
-                        code: 'HLTAID009',
-                        tier: 'Silver Tier',
-                        title: 'Provide Cardiopulmonary Resuscitation',
-                        completedModules: 4,
-                        totalModules: 4,
-                        progress: 100,
-                        status: 'completed',
-                        url: '#',
-                        quizScore: '96%',
-                        quizMeta: 'Top 5% • All quizzes passed',
-                        pendingCount: 0,
-                        pendingMeta: 'All tasks completed',
-                        certificateCount: 1,
-                        certificateUrl: '#',
-                        tasks: [{
-                                title: 'Final CPR Assessment',
-                                due: 'Completed Nov 29',
-                                done: true
-                            },
-                            {
-                                title: 'AED Usage Quiz',
-                                due: 'Completed Nov 28',
-                                done: true
-                            }
-                        ],
-                        resources: [{
-                                name: 'CPR Manual 2026.pdf',
-                                size: 'PDF • 3.2 MB',
-                                url: '#'
-                            },
-                            {
-                                name: 'Assessment Checklist.pdf',
-                                size: 'PDF • 840 KB',
-                                url: '#'
-                            }
-                        ]
-                    },
-                    {
-                        id: 3,
-                        code: 'WHS-101',
-                        tier: 'Premium',
-                        title: 'Workplace Health & Safety Essentials',
-                        completedModules: 2,
-                        totalModules: 5,
-                        progress: 40,
-                        status: 'in_progress',
-                        url: '#',
-                        quizScore: '88%',
-                        quizMeta: 'Good • Last 2 quizzes',
-                        pendingCount: 1,
-                        pendingMeta: 'Due Jan 10 • 1 Quiz',
-                        certificateCount: 0,
-                        certificateUrl: '#',
-                        tasks: [{
-                                title: 'Hazard Identification Quiz',
-                                due: 'Due Jan 10, 2027',
-                                done: false
-                            },
-                            {
-                                title: 'Intro to WHS Legislation',
-                                due: 'Completed Dec 15',
-                                done: true
-                            }
-                        ],
-                        resources: [{
-                            name: 'WHS Policy Guide.pdf',
-                            size: 'PDF • 1.8 MB',
-                            url: '#'
-                        }]
-                    }
-                ], */
+                
                 events: [{
                         id: 1,
                         month: 'Jan',

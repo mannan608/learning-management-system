@@ -19,13 +19,13 @@ Route::prefix('student')
         Route::get('/course/{courseId}/content', [ContentModuleController::class, 'index'])
             ->name('course.content');
 
-        //Course Quiz Module
+        //Course Quiz Module/LEarning Portal
         Route::get('/course/{courseId}/quiz/{moduleId}', [LearningPortalController::class, 'index'])
             ->name('quiz-module');
-
         Route::get('/learning-portal', [LearningPortalController::class, 'eLearningPortal'])
             ->name('learning-portal.launch');
 
+        // Task
         Route::prefix('tasks')->name('tasks.')->group(function () {
             Route::get('/{course?}', [TaskController::class, 'index'])->name('index');
             Route::get('/{course}/{assignment}', [TaskController::class, 'show'])->name('show');
