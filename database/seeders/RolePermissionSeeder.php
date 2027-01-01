@@ -18,6 +18,7 @@ class RolePermissionSeeder extends Seeder
 
         $permissions = [
             'dashboard.view',
+
             // User permissions
             'user.list',
             'user.view',
@@ -26,6 +27,7 @@ class RolePermissionSeeder extends Seeder
             'user.delete',
             'user.impersonate',
             'user.status.change',
+
             // Role permissions
             'role.list',
             'role.view',
@@ -33,9 +35,6 @@ class RolePermissionSeeder extends Seeder
             'role.edit',
             'role.delete',
             'role.manage',
-
-            // 'permission.list',
-            // 'permission.sync',
 
             // Blog permissions
             'blog.list',
@@ -45,6 +44,7 @@ class RolePermissionSeeder extends Seeder
             'blog.delete',
             'blog.publish',
             'blog.manage',
+
             // Event permissions
             'event.list',
             'event.view',
@@ -59,22 +59,14 @@ class RolePermissionSeeder extends Seeder
             'seo.create',
             'seo.edit',
             'seo.delete',
-            'seo.manage',      
-
-
-            // Course Resource permissions
-            'course.resource.create',
-            'course.resource.view',
-            'course.resource.edit',
-            'course.resource.delete',
-            'course.resource.list',
-
+            'seo.manage',
 
             //contact
             'contact.list',
             'contact.view',
             'contact.delete',
-             //eligibility
+
+            //eligibility
             'eligibility.list',
             'eligibility.view',
             'eligibility.delete',
@@ -84,19 +76,7 @@ class RolePermissionSeeder extends Seeder
             'subscriber.view',
             'subscriber.delete',
 
-            //student
-            'student.list',
-            'student.view',
-            'student.create',
-            'student.edit',
-            'student.delete',
-            'student.status.change',
-            'student.manage',
-
-            // ..............................
-
             // training-centers
-
             'training-centers.list',
             'training-centers.create',
             'training-centers.view',
@@ -115,7 +95,7 @@ class RolePermissionSeeder extends Seeder
             'course-categories.status.change',
             'course-categories.manage',
 
-            // Course permissions
+            // Course 
             'course.list',
             'course.create',
             'course.view',
@@ -123,6 +103,14 @@ class RolePermissionSeeder extends Seeder
             'course.delete',
             'course.status.change',
             'course.manage',
+
+            // Trainer management (Admin)
+            'trainer.list',
+            'trainer.view',
+            'trainer.create',
+            'trainer.edit',
+            'trainer.delete',
+            'trainer.manage',
 
             // create course schedule/slot
             'course-slot.manage',
@@ -133,6 +121,16 @@ class RolePermissionSeeder extends Seeder
             'course-slot.delete',
             'course-slot.status.change',
 
+            //student
+            'student.list',
+            'student.view',
+            'student.create',
+            'student.edit',
+            'student.delete',
+            'student.status.change',
+            'student.manage',
+
+            // module 
             'module.manage',
             'module.list',
 
@@ -144,6 +142,31 @@ class RolePermissionSeeder extends Seeder
             'quizzes.delete',
             'quizzes.status.change',
             'quizzes.manage',
+
+            // Assignment
+            'assignment.list',
+            'assignment.create',
+            'assignment.view',
+            'assignment.edit',
+            'assignment.delete',
+            'assignment.status.change',
+            'assignment.manage',
+
+            // Assignment Submission
+            'assignment-submission.list',
+            'assignment-submission.view',
+            'assignment-submission.edit',
+            'assignment-submission.delete',
+
+            // Trainer workspace (scoped to assigned courses/slots in Phase 6)
+            'trainer.dashboard.view',
+            'trainer.slots.view',
+            'trainer.students.view',
+            'trainer.students.documents.view',
+            'trainer.permissions.manage',
+            'trainer.assignments.manage',
+            'trainer.assignments.review',
+            'trainer.progress.view',
 
             // Help & Forms
             'help.report.list',
@@ -165,39 +188,6 @@ class RolePermissionSeeder extends Seeder
             'course-permission.view',
             'course-permission.edit',
             'course-permission.delete',
-
-             // Assignment
-            'assignment.list',
-            'assignment.create',
-            'assignment.view',
-            'assignment.edit',
-            'assignment.delete',
-            'assignment.status.change',
-            'assignment.manage',
-
-            // Assignment Submission
-            'assignment-submission.list',
-            'assignment-submission.view',
-            'assignment-submission.edit',
-            'assignment-submission.delete',
-
-            // Trainer management (Admin)
-            'trainer.list',
-            'trainer.view',
-            'trainer.create',
-            'trainer.edit',
-            'trainer.delete',
-            'trainer.manage',
-
-            // Trainer workspace (scoped to assigned courses/slots in Phase 6)
-            'trainer.dashboard.view',
-            'trainer.slots.view',
-            'trainer.students.view',
-            'trainer.students.documents.view',
-            'trainer.permissions.manage',
-            'trainer.assignments.manage',
-            'trainer.assignments.review',
-            'trainer.progress.view',
         ];
 
         foreach ($permissions as $permission) {

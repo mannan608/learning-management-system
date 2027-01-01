@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Quiz\QuizController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubscriberController;
+use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Frontend\ContactController;
@@ -186,6 +187,9 @@ Route::prefix('{role}')
                 // Delete question
                 Route::delete('/{question}', 'destroy')->name('destroy');
             });
+
+        //Task Management
+        Route::resource('tasks', TaskController::class);
 
         Route::resource('pages', PageController::class);
         Route::resource('contacts', ContactController::class);
