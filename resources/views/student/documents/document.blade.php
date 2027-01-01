@@ -16,6 +16,7 @@
             uploadOpen: false,
             uploading: false,
             deleting: false,
+            editModal: { open: false, id: null, name: '', type: '', action: '' },
             preview: {
                 open: false,
                 url: '',
@@ -50,8 +51,12 @@
                     open: true,
                     id,
                     name,
-                    action: `{{ url('/student/student-document') }}/${id}`
+                    action: `{{ url('/student/documents') }}/${id}`
                 };
+            },
+            openEdit(id, name, type) {
+                this.openMenuId = null;
+                this.editModal = { open: true, id, name, type, action: `{{ url('/student/documents') }}/${id}` };
             },
             matches(name, ext, category) {
                 const q = this.search.trim().toLowerCase();
@@ -187,7 +192,7 @@
                             $isSpreadsheet = in_array($ext, ['xls', 'xlsx', 'csv']);
                             $category = $isImage ? 'image' : ($isPdf ? 'pdf' : 'other');
                             $sizeLabel = $document->size ? number_format($document->size / 1024 / 1024, 2) . ' MB' : '';
-                            $fileUrl = asset($document->file);
+                            $fileUrl = route('student.documents.file', $document);
                         @endphp
 
                         <article x-show="matches(@js($document->name), '{{ $ext }}', '{{ $category }}')"
@@ -255,6 +260,7 @@
                                             <span class="text-[11px] font-medium text-slate-500 tabular-nums">{{ $sizeLabel }}</span>
                                         @endif
                                         <span class="text-[11px] text-slate-400 tabular-nums">{{ $document->created_at->format('d M Y') }}</span>
+                                        <span class="text-[11px] text-[#1968b2]">{{ $document->document_type }}</span>
                                     </div>
                                 </div>
 
@@ -278,7 +284,14 @@
                                             <span>Preview</span>
                                         </button>
 
-                                        <a href="{{ $fileUrl }}"
+                                        <button type="button"
+                                                @click="openEdit({{ $document->id }}, @js($document->name), @js($document->document_type))"
+                                                class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer">
+                                            <iconify-icon icon="lucide:pencil" class="text-sm text-[#1968b2]"></iconify-icon>
+                                            <span>Edit details</span>
+                                        </button>
+
+                                        <a href="{{ route('student.documents.download', $document) }}"
                                            download
                                            class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors">
                                             <iconify-icon icon="lucide:download" class="text-sm text-slate-400"></iconify-icon>
@@ -346,8 +359,14 @@
                       @submit="uploading = true"
                       class="p-6">
                     @csrf
-                    <x-form.file-uploader name="document" label="Select Document" accept=".pdf,.jpg,.jpeg,.png" />
-                    <input type="hidden" id="docIdUploadLibrary" name="docIdUploadLibrary" value="4250322">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5" for="document_type">Document type</label>
+                    <select id="document_type" name="document_type" required class="w-full mb-4 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-white">
+                        <option value="">Choose a type</option>
+                        @foreach ($documentTypes as $type)
+                            <option value="{{ $type }}" @selected(old('document_type') === $type)>{{ $type }}</option>
+                        @endforeach
+                    </select>
+                    <x-form.file-uploader name="document" label="Select Document" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
 
                     <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
                         <button type="button"
@@ -364,6 +383,31 @@
                                           class="text-base"></iconify-icon>
                             <span x-text="uploading ? 'Uploading...' : 'Upload'"></span>
                         </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Edit document details --}}
+        <div x-show="editModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div @click.outside="editModal.open = false" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6">
+                <h3 class="text-lg font-bold text-[#182F5A] dark:text-white mb-4">Edit document details</h3>
+                <form :action="editModal.action" method="POST" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200">File name
+                        <input name="name" x-model="editModal.name" required maxlength="255" class="mt-1.5 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-white">
+                    </label>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200">Document type
+                        <select name="document_type" x-model="editModal.type" required class="mt-1.5 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-white">
+                            @foreach ($documentTypes as $type)
+                                <option value="{{ $type }}">{{ $type }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="button" @click="editModal.open = false" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-[#1968b2] hover:bg-[#155b9d]">Save changes</button>
                     </div>
                 </form>
             </div>

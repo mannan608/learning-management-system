@@ -45,5 +45,10 @@ Route::prefix('student')
         });
 
         // Document
-        Route::get('/documents', [DocumentController::class, 'dashboard'])->name('documents.dashboard');
+        Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('/documents', [DocumentController::class, 'store'])->name('student-document');
+        Route::get('/documents/{document}/file', [DocumentController::class, 'file'])->name('documents.file');
+        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
