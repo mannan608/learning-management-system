@@ -2,46 +2,25 @@
 
 @section('content')
     @php
-        // Remove this block once passing real $assignment and $submission from your controller
-        $course = (object) [
-            'id' => 1,
-            'code' => 'HLTAID011',
-            'name' => 'HLTAID011 – Provide First Aid & CPR',
-        ];
-
-        $assignment = (object) [
-            'id' => 1,
-            'course' => $course,
-            'title' => 'Practical Scenario Assessment: Workplace Emergency',
-            'description' => 'Evaluate a simulated workplace injury, document your DRSABCD response steps, and upload a completed incident report.',
-            'instructions' => "1. Read the incident brief and verify scene safety before approaching.\n2. Outline your DRSABCD sequence, including AED pad placement and CPR compression ratios.\n3. Attach a signed workplace incident report (PDF or DOCX).\n4. Include any assumptions or notes for your assessor in the submission form.",
-            'due_date' => now()->addDays(4)->setTime(23, 59),
-            'total_marks' => 100,
-            'attachment' => 'assignments/hltaid011/workplace-emergency-brief.pdf',
-        ];
-
-        $submission = (object) [
-            'status' => 'submitted', // 'pending' | 'submitted' | 'graded'
-            'submitted_at' => now()->subDay()->setTime(14, 30),
-            'file' => 'submissions/student-42/incident-report-draft.pdf',
-            'comment' => 'Uploaded the draft incident report and DRSABCD checklist for initial review.',
-            'marks' => null,
-            'feedback' => null,
-        ];
-
         $isOverdue = $assignment->due_date && $assignment->due_date->isPast();
         $isGraded = $submission?->status === 'graded';
-        $canSubmit = !$isGraded && (!$assignment->due_date || now()->lte($assignment->due_date));
-
-        $statusMeta = $isGraded
+        $statusMeta = $submission?->status === 'graded'
             ? [
-                'label' => 'Graded',
-                'icon' => 'lucide:check-circle-2',
-                'classes' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                'label' => $submission->passed ? 'Passed' : 'Not Passed',
+                'icon' => $submission->passed ? 'lucide:check-circle-2' : 'lucide:x-circle',
+                'classes' => $submission->passed
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                    : 'bg-rose-50 text-rose-700 border-rose-200/80',
+            ]
+            : ($submission?->status === 'resubmission_required'
+            ? [
+                'label' => 'Resubmission Requested',
+                'icon' => 'lucide:rotate-ccw',
+                'classes' => 'bg-amber-50 text-amber-800 border-amber-200/80',
             ]
             : ($submission
                 ? [
-                    'label' => 'Submitted',
+                    'label' => $submission->status === 'under_review' ? 'Under Review' : 'Submitted',
                     'icon' => 'lucide:clock',
                     'classes' => 'bg-sky-50 text-[#1968b2] border-sky-200/80',
                 ]
@@ -51,7 +30,7 @@
                     'classes' => $isOverdue
                         ? 'bg-rose-50 text-rose-700 border-rose-200/80'
                         : 'bg-amber-50 text-amber-800 border-amber-200/80',
-                ]);
+                ]));
     @endphp
 
     <div class="min-h-screen bg-slate-50/80">
@@ -200,7 +179,7 @@
                                             </div>
                                         </div>
 
-                                        <a href="{{ '#' /* asset($submission->file) */ }}"
+                                        <a href="{{ asset('storage/' . $submission->file) }}"
                                            target="_blank"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1968b2] bg-white border border-slate-200 hover:bg-sky-50 hover:border-sky-200 transition-colors shrink-0">
                                             <iconify-icon icon="lucide:external-link" class="text-sm"></iconify-icon>
@@ -255,7 +234,7 @@
                                     </p>
                                 </div>
 
-                                <a href="{{ '#' /* asset($assignment->attachment) */ }}"
+                                <a href="{{ asset('storage/' . $assignment->attachment) }}"
                                    target="_blank"
                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#182F5A] hover:bg-[#155b9d] text-white text-sm font-semibold transition-colors">
                                     <iconify-icon icon="lucide:download" class="text-base"></iconify-icon>
@@ -267,7 +246,7 @@
 
                     {{-- Submission Action Card --}}
                     <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6">
-                        @if ($isGraded)
+                        @if ($isGraded && $submission->passed)
                             <div class="text-center py-2">
                                 <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#70bf47] flex items-center justify-center">
                                     <iconify-icon icon="lucide:badge-check" class="text-3xl"></iconify-icon>

@@ -2,26 +2,6 @@
 
 @section('content')
     @php
-        // Remove this block once passing real $assignment and $submission from your controller
-        $course = (object) [
-            'id' => 1,
-            'code' => 'HLTAID011',
-            'name' => 'HLTAID011 – Provide First Aid & CPR',
-        ];
-
-        $assignment = (object) [
-            'id' => 1,
-            'course_id' => 1,
-            'course' => $course,
-            'title' => 'Practical Scenario Assessment: Workplace Emergency',
-            'total_marks' => 100,
-            'due_date' => now()->addDays(4)->setTime(23, 59),
-        ];
-
-        $submission = (object) [
-            'comment' => 'Uploaded the draft incident report and DRSABCD checklist for initial review.',
-        ];
-
         $isOverdue = $assignment->due_date && $assignment->due_date->isPast();
     @endphp
 
@@ -56,7 +36,7 @@
 
             {{-- Back Link --}}
             <div class="mb-6">
-                <a href="{{ '#' /* route('student.tasks.show', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) */ }}"
+                <a href="{{ route('student.tasks.show', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) }}"
                    class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#1968b2] transition-colors">
                     <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
                     <span>Back to Assignment</span>
@@ -125,7 +105,7 @@
 
             {{-- Submission Form --}}
             <form method="POST"
-                  action="{{ '#' /* route('student.tasks.store', ['course' => $assignment->course, 'assignment' => $assignment]) */ }}"
+                  action="{{ route('student.tasks.store', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) }}"
                   enctype="multipart/form-data"
                   @submit="submitting = true"
                   class="space-y-6">
@@ -268,7 +248,7 @@
 
                 {{-- Actions --}}
                 <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
-                    <a href="{{ '#' /* route('student.tasks.show', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) */ }}"
+                    <a href="{{ route('student.tasks.show', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) }}"
                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#182F5A] transition-colors">
                         <span>Cancel</span>
                     </a>

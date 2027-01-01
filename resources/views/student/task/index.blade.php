@@ -2,87 +2,19 @@
 
 @section('content')
     @php
-        // Remove this block once passing real $course and $assignments from your controller
-        $course = (object) [
-            'id' => 1,
-            'name' => 'HLTAID011 – Provide First Aid & CPR',
-            'code' => 'HLTAID011',
-        ];
-
-        $assignments = collect([
-            (object) [
-                'id' => 1,
-                'title' => 'Practical Scenario Assessment: Workplace Emergency',
-                'description' => 'Review the provided workplace incident brief and upload your step-by-step DRSABCD response plan and incident report form.',
-                'due_date' => now()->addDays(4)->setTime(23, 59),
-                'total_marks' => 100,
-                'remaining_attempts' => 2,
-                'latest_submission' => null,
-            ],
-            (object) [
-                'id' => 2,
-                'title' => 'Infection Control & PPE Reflection Worksheet',
-                'description' => 'Complete the reflection questions regarding hand hygiene, sharps disposal, and cross-infection prevention during emergency care.',
-                'due_date' => now()->subDays(2)->setTime(17, 0),
-                'total_marks' => 50,
-                'remaining_attempts' => 1,
-                'latest_submission' => (object) [
-                    'status' => 'resubmit_requested',
-                    'marks' => null,
-                    'feedback' => 'Please expand on your answer for Question 4 regarding biohazard waste.',
-                ],
-            ],
-            (object) [
-                'id' => 3,
-                'title' => 'CPR & AED Operation Theory Submission',
-                'description' => 'Upload your completed written responses covering adult, child, and infant compression ratios and safe AED pad placement.',
-                'due_date' => now()->addDays(10)->setTime(18, 0),
-                'total_marks' => 40,
-                'remaining_attempts' => 1,
-                'latest_submission' => (object) [
-                    'status' => 'under_review',
-                    'marks' => null,
-                ],
-            ],
-            (object) [
-                'id' => 4,
-                'title' => 'Pre-Course Legal & Duty of Care Checklist',
-                'description' => 'Acknowledge consent requirements, confidentiality, and legal responsibilities as a first aider in Australia.',
-                'due_date' => now()->subDays(12)->setTime(23, 59),
-                'total_marks' => 20,
-                'remaining_attempts' => 0,
-                'latest_submission' => (object) [
-                    'status' => 'passed',
-                    'marks' => 19,
-                ],
-            ],
-            (object) [
-                'id' => 5,
-                'title' => 'Anaphylaxis & Asthma Action Plan Case Study',
-                'description' => 'Analyze the two patient profiles and document the correct administration sequence for adrenaline auto-injectors and bronchodilators.',
-                'due_date' => now()->subDays(1)->setTime(23, 59),
-                'total_marks' => 60,
-                'remaining_attempts' => 2,
-                'latest_submission' => null,
-            ],
-        ]);
-
         $totalCount = $assignments->count();
         $actionRequiredCount = $assignments->filter(function ($a) {
-            $status = $a->latest_submission?->status ?? ($a->due_date && $a->due_date->isPast() ? 'overdue' : 'pending');
+            $status = $a->student_status ?? ($a->due_date && $a->due_date->isPast() ? 'overdue' : 'pending');
             return in_array($status, ['pending', 'overdue', 'resubmit_requested', 'failed']);
         })->count();
-        $underReviewCount = $assignments->filter(fn ($a) => in_array($a->latest_submission?->status, ['submitted', 'under_review']))->count();
-        $passedCount = $assignments->filter(fn ($a) => $a->latest_submission?->status === 'passed')->count();
+        $underReviewCount = $assignments->filter(fn ($a) => in_array($a->student_status, ['submitted', 'under_review']))->count();
+        $passedCount = $assignments->filter(fn ($a) => $a->student_status === 'passed')->count();
     @endphp
 
     <div class="min-h-screen bg-slate-50/80"
          x-data="{
             activeFilter: 'all',
-            search: '',
-            matches(status, title) {
-                const matchesSearch = !this.search || title.toLowerCase().includes(this.search.toLowerCase());
-                if (!matchesSearch) return false;
+            matches(status) {
                 if (this.activeFilter === 'all') return true;
                 if (this.activeFilter === 'action') return ['pending', 'overdue', 'resubmit_requested', 'failed'].includes(status);
                 if (this.activeFilter === 'review') return ['submitted', 'under_review'].includes(status);
@@ -97,13 +29,13 @@
                 <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1968b2]">
                         <iconify-icon icon="lucide:book-open" class="text-sm"></iconify-icon>
-                        <span>{{ $course->code ?? 'Course Assessments' }}</span>
+                        <span>{{ $course?->code ?? 'Course Assessments' }}</span>
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-bold text-[#182F5A] tracking-tight">
                         My Assignments
                     </h1>
                     <p class="text-sm sm:text-base text-slate-500">
-                        {{ $course->name }}
+                        {{ $course?->name ?? 'Assignments from your enrolled courses' }}
                     </p>
                 </div>
 
@@ -156,9 +88,11 @@
                         </div>
                     </div>
                 </div>
+            @endif
 
-                {{-- Filter Tabs & Search Bar --}}
+                {{-- Status and Course Filters --}}
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+                    @if ($totalCount > 0)
                     <div class="inline-flex items-center p-1 bg-slate-200/60 rounded-xl overflow-x-auto">
                         <button type="button"
                                 @click="activeFilter = 'all'"
@@ -185,8 +119,20 @@
                             Passed ({{ $passedCount }})
                         </button>
                     </div>
+                    @endif
+                    <form method="GET" action="{{ route('student.tasks.index') }}">
+                        <label for="course-filter" class="sr-only">Filter assignments by course</label>
+                        <select id="course-filter" name="course" onchange="this.form.submit()"
+                                class="h-10 w-full md:w-64 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2]">
+                            <option value="">All enrolled courses</option>
+                            @foreach ($enrolledCourses as $enrolledCourse)
+                                <option value="{{ $enrolledCourse->id }}" @selected($course?->id === $enrolledCourse->id)>
+                                    {{ $enrolledCourse->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
                 </div>
-            @endif
 
             {{-- Assignments List --}}
             <div class="space-y-4">
@@ -194,7 +140,7 @@
                     @php
                         $isOverdue = $assignment->due_date && $assignment->due_date->isPast();
                         $submission = $assignment->latest_submission;
-                        $status = $submission?->status ?? ($isOverdue ? 'overdue' : 'pending');
+                        $status = $assignment->student_status;
 
                         $statusConfig = match ($status) {
                             'passed' => [
@@ -235,14 +181,16 @@
                             ],
                         };
 
-                        $canSubmit = $assignment->remaining_attempts > 0 && (!$submission || in_array($status, ['failed', 'resubmit_requested']));
+                        $canSubmit = $assignment->remaining_attempts > 0
+                            && (!$submission || in_array($status, ['failed', 'resubmit_requested']))
+                            && (!$assignment->due_date || ! $isOverdue);
                         $scorePercent = ($status === 'passed' && $assignment->total_marks > 0)
                             ? min(100, round(($submission->marks / $assignment->total_marks) * 100))
                             : 0;
                     @endphp
 
                     <article
-                        x-show="matches('{{ $status }}', @js($assignment->title))"
+                        x-show="matches('{{ $status }}')"
                         x-transition.opacity.duration.150ms
                         class="group relative bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
 
@@ -325,14 +273,14 @@
                                         </div>
                                     @endif
 
-                                    <a href="{{ route('student.tasks.show', ['course' => $course->id, 'assignment' => $assignment->id]) }}"
+                                    <a href="{{ route('student.tasks.show', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) }}"
                                        class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:text-[#182F5A] active:scale-[0.98] transition-all">
                                         <iconify-icon icon="lucide:eye" class="text-base text-slate-500"></iconify-icon>
                                         <span>View</span>
                                     </a>
 
                                     @if ($canSubmit)
-                                        <a href="{{ route('student.tasks.submit', ['course' => $course->id, 'assignment' => $assignment->id]) }}"
+                                        <a href="{{ route('student.tasks.submit', ['course' => $assignment->course_id, 'assignment' => $assignment->id]) }}"
                                            class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl text-sm font-semibold text-white bg-[#1968b2] hover:bg-[#155b9d] active:scale-[0.98] shadow-xs transition-all">
                                             <iconify-icon icon="{{ $submission ? 'lucide:rotate-ccw' : 'lucide:upload' }}" class="text-base"></iconify-icon>
                                             <span>{{ $submission ? 'Resubmit' : 'Submit' }}</span>

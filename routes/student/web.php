@@ -31,6 +31,7 @@ Route::prefix('student')
             Route::get('/{course?}', [TaskController::class, 'index'])->name('index');
             Route::get('/{course}/{assignment}', [TaskController::class, 'show'])->name('show');
             Route::get('/{course}/{assignment}/submit', [TaskController::class, 'submit'])->name('submit');
+            Route::post('/{course}/{assignment}/submit', [TaskController::class, 'store'])->name('store');
         });
 
         // Quiz
