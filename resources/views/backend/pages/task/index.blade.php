@@ -31,7 +31,7 @@
                 this.courseFilter = 'all';
             }
          }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+        <div class=" space-y-6">
 
             {{-- Header --}}
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -209,7 +209,7 @@
 
                                         {{-- Assignment --}}
                                         <td class="px-6 py-4 max-w-xs">
-                                            <div class="font-semibold text-sm text-[#182F5A] dark:text-white leading-snug group-hover:text-[#1968b2] transition-colors">
+                                            <div class="font-semibold text-sm line-clamp-1 text-[#182F5A] dark:text-white leading-snug group-hover:text-[#1968b2] transition-colors">
                                                 {{ $assignment->title }}
                                             </div>
                                             @if ($assignment->description)
@@ -221,7 +221,7 @@
 
                                         {{-- Course --}}
                                         <td class="px-6 py-4 max-w-[220px]">
-                                            <div class="inline-flex items-start gap-1.5 px-2.5 py-1 rounded-lg bg-[#1968b2]/5 dark:bg-[#1968b2]/10 text-xs font-semibold text-[#1968b2] dark:text-sky-400 leading-snug"
+                                            <div class="inline-flex items-start line-clamp-1 gap-1.5 px-2.5 py-1 rounded-lg bg-[#1968b2]/5 dark:bg-[#1968b2]/10 text-xs font-semibold text-[#1968b2] dark:text-sky-400 leading-snug"
                                                  title="{{ $courseName }}">
                                                 <iconify-icon icon="lucide:book-open" class="text-sm shrink-0 mt-0.5"></iconify-icon>
                                                 <span class="line-clamp-2">{{ $courseName }}</span>

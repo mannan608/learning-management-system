@@ -218,7 +218,7 @@
                             </label>
                             <select id="status" name="status"
                                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
-                                <option value="draft" @selected(old('status', $assignment->status ?? 'active') === 'draft')>Draft</option>
+                                
                                 <option value="active" @selected(old('status', $assignment->status ?? 'active') === 'active')>
                                     Active
                                 </option>

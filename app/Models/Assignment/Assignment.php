@@ -83,13 +83,7 @@ class Assignment extends Model
         return $this->status === 'active';
     }
 
-    /**
-     * Check if assignment is draft.
-     */
-    public function isDraft(): bool
-    {
-        return $this->status === 'draft';
-    }
+  
 
     /**
      * Check if assignment is inactive.

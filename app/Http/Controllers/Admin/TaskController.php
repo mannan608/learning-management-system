@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $request->user()->can('assignment.list') || abort(403);
 
@@ -25,9 +25,10 @@ class TaskController extends Controller
             'inactiveAssignments' => Assignment::where('status', 'inactive')->count(),
             'totalSubmissions' => AssignmentSubmission::count(),
         ];
-
+//  return $assignments;
         return view('backend.pages.task.index', compact('assignments', 'summary'));
     }
+   
 
     public function create(Request $request): View
     {

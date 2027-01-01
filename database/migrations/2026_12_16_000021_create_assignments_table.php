@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('attachment')->nullable();
 
             $table->enum('assignment_type', ['all_students', 'individual'])->default('all_students');
-            $table->enum('status', ['draft', 'active', 'inactive'])->default('active');
+            $table->enum('status', ['active', 'inactive'])->default('active');
 
             $table->timestamps();
             $table->softDeletes();
