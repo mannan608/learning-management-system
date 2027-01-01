@@ -12,6 +12,9 @@ class QuizScoringService
         $totalPoints = (float) $attempt->total_points;
         $percentage = $totalPoints > 0 ? round(($score / $totalPoints) * 100, 2) : 0;
         $passingScore = (float) ($attempt->quiz?->passing_score ?? 70);
+        $timeTakenSeconds = $attempt->started_at
+            ? max(0, now()->getTimestamp() - $attempt->started_at->getTimestamp())
+            : null;
 
         $attempt->update([
             'status' => $status,
@@ -19,7 +22,7 @@ class QuizScoringService
             'score' => $score,
             'percentage' => $percentage,
             'passed' => $percentage >= $passingScore,
-            'time_taken_seconds' => $attempt->started_at ? now()->diffInSeconds($attempt->started_at) : null,
+            'time_taken_seconds' => $timeTakenSeconds,
         ]);
     }
 }

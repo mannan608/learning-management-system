@@ -1,50 +1,9 @@
-@extends('frontend.pages.student.layouts.app')
+@extends('student.layouts.app')
 
 @section('content')
     @php
-        // Remove this block once passing real $attempt, $quiz, $questions, $question, $currentIndex, and $previousAnswer from your controller
-        $quiz = (object) [
-            'title' => 'DRSABCD Emergency Response Check',
-            'time_limit_minutes' => 20,
-            'passing_score' => 80,
-        ];
-
-        $attempt = (object) [
-            'id' => 104,
-            'attempt_number' => 2,
-            'remaining_seconds' => 18 * 60 + 42, // null for untimed
-        ];
-
-        $questions = collect([
-            (object) ['id' => 1, 'answered' => true],
-            (object) ['id' => 2, 'answered' => false],
-            (object) ['id' => 3, 'answered' => false],
-            (object) ['id' => 4, 'answered' => false],
-            (object) ['id' => 5, 'answered' => false],
-        ]);
-
-        $currentIndex = 1; // 0-based (Question 2 of 5)
-
-        $question = (object) [
-            'id' => 2,
-            'question_text' => 'When approaching a collapsed worker on a shop floor, which actions are required before starting chest compressions?',
-            'points' => 2,
-            'multiple_choice' => true,
-            'isMultipleChoice' => fn () => true,
-            'options' => collect([
-                (object) ['id' => 11, 'option_text' => 'Check for hazards (D) and assess responsiveness by talk and touch (R).'],
-                (object) ['id' => 12, 'option_text' => 'Send for help / call 000 (S) and open the airway (A).'],
-                (object) ['id' => 13, 'option_text' => 'Administer oral fluids immediately to restore blood pressure.'],
-                (object) ['id' => 14, 'option_text' => 'Check for normal breathing (B) before starting CPR (C).'],
-            ]),
-        ];
-
-        $previousAnswer = (object) [
-            'selected_options' => [11],
-        ];
-
         $totalQuestions = $questions->count();
-        $isMultipleChoice = $question->isMultipleChoice();
+        $isMultipleChoice = $question->type === \App\Models\Quiz\QuizQuestion::TYPE_MULTIPLE;
         $isLastQuestion = $currentIndex >= $totalQuestions - 1;
         $progressPercent = $totalQuestions > 0 ? round((($currentIndex + 1) / $totalQuestions) * 100) : 0;
         $initialSelected = old('options', $previousAnswer->selected_options ?? []);
@@ -122,27 +81,7 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Progress Bar --}}
-                <div class="mt-4">
-                    <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div class="h-full rounded-full bg-[#1968b2] transition-all duration-300"
-                             style="width: {{ $progressPercent }}%"></div>
-                    </div>
-
-                    {{-- Question Step Dots --}}
-                    <div class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1">
-                        @foreach ($questions as $idx => $qItem)
-                            @php
-                                $isCurrent = $idx === $currentIndex;
-                                $isAnswered = !empty($qItem->answered);
-                            @endphp
-                            <span class="h-2 flex-1 min-w-[18px] rounded-full transition-colors
-                                {{ $isCurrent ? 'bg-[#182F5A]' : ($isAnswered ? 'bg-[#70bf47]/70' : 'bg-slate-200') }}"
-                                  title="Question {{ $idx + 1 }}"></span>
-                        @endforeach
-                    </div>
-                </div>
+               
             </div>
 
             {{-- Main Question Card --}}
@@ -184,12 +123,13 @@
 
                     {{-- Answer Form --}}
                     <form x-ref="answerForm"
-                          action="{{ '#' /* route('student.quiz.submit', $attempt) */ }}"
+                          action="{{ route('student.quizzes.answer', $attempt) }}"
                           method="POST"
                           data-quiz-answer-form
                           @submit="submitting = true">
                         @csrf
                         <input type="hidden" name="question_id" value="{{ $question->id }}">
+                        <input type="hidden" name="question_index" value="{{ $currentIndex }}">
 
                         <div class="space-y-3">
                             @foreach ($question->options as $oIndex => $option)

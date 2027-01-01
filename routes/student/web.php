@@ -4,6 +4,7 @@ use App\Http\Controllers\Student\ContentModuleController;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\EnrollCourseController;
 use App\Http\Controllers\Student\LearningPortalController;
+use App\Http\Controllers\Student\QuizController;
 use App\Http\Controllers\Student\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,5 +31,14 @@ Route::prefix('student')
             Route::get('/{course?}', [TaskController::class, 'index'])->name('index');
             Route::get('/{course}/{assignment}', [TaskController::class, 'show'])->name('show');
             Route::get('/{course}/{assignment}/submit', [TaskController::class, 'submit'])->name('submit');
+        });
+
+        // Quiz
+        Route::prefix('quizzes')->name('quizzes.')->group(function () {
+            Route::get('/', [QuizController::class, 'index'])->name('index');
+            Route::get('/course/{course}', [QuizController::class, 'index'])->name('course');
+            Route::get('/attempts/{attempt}', [QuizController::class, 'result'])->name('result');
+            Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer'])->name('answer');
+            Route::get('/{quiz}/attempt', [QuizController::class, 'attempt'])->name('attempt');
         });
     });
