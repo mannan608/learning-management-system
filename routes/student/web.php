@@ -4,6 +4,7 @@ use App\Http\Controllers\Student\ContentModuleController;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\EnrollCourseController;
 use App\Http\Controllers\Student\LearningPortalController;
+use App\Http\Controllers\Student\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('student')
@@ -24,4 +25,6 @@ Route::prefix('student')
 
         Route::get('/learning-portal', [LearningPortalController::class, 'eLearningPortal'])
             ->name('learning-portal.launch');
+
+        Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
     });
