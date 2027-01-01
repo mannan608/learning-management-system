@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment\Assignment;
 use App\Models\Assignment\AssignmentSubmission;
 use App\Models\Student;
+use App\Traits\HandlesFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,8 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    use HandlesFiles;
+
     public function index(?int $course = null): View
     {
         $student = $this->student();
@@ -65,6 +68,8 @@ class TaskController extends Controller
         $submission = $task->submissions->first();
         $maxAttempts = $task->assignmentStudents()->where('student_id', $student->id)->value('max_attempts') ?? 1;
         $remainingAttempts = max(0, $maxAttempts - $task->submissions->count());
+        $task->setAttribute('attachment_url', $this->fileUrl($task->attachment));
+        $submission?->setAttribute('file_url', $this->fileUrl($submission->file));
         $canSubmit = $remainingAttempts > 0
             && (! $submission || in_array($submission->status, ['resubmission_required'])
                 || ($submission->status === 'graded' && $submission->passed === false))
@@ -101,7 +106,7 @@ class TaskController extends Controller
 
         DB::transaction(function () use ($request, $task, $student, $data) {
             $attempt = $task->submissions()->where('student_id', $student->id)->max('attempt_number') + 1;
-            $file = $request->file('file')->store("assignment-submissions/{$student->id}", 'public');
+            $file = $this->uploadFile($request->file('file'), "assignment-submissions/{$student->id}");
 
             AssignmentSubmission::create([
                 'assignment_id' => $task->id,

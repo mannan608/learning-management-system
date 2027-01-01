@@ -260,7 +260,7 @@
                             </div>
 
                             <div class="flex items-center gap-2 shrink-0">
-                                <a href="{{ asset('storage/' . $existingAttachment) }}" target="_blank"
+                                <a href="{{ $assignment->attachment_url }}" target="_blank"
                                     class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1968b2] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 transition-colors">
                                     View
                                 </a>

@@ -1,6 +1,7 @@
 @extends('backend.layouts.app')
 
 @section('content')
+    <style>[x-cloak] { display: none !important; }</style>
     @php
         $submissions = $assignment->submissions;
         $gradedCount = $submissions->where('status', 'graded')->count();
@@ -12,16 +13,43 @@
     <div class="min-h-screen bg-slate-50/80 dark:bg-slate-950"
          x-data="{
             search: '',
-            statusFilter: 'all',
             activeSubmission: null,
-            matches(name, email, status) {
+            gradeMarks: '',
+            gradeFeedback: '',
+            gradeDecision: 'passed',
+            openSubmission(submission) {
+                this.activeSubmission = submission;
+                this.gradeMarks = submission.marks ?? '';
+                this.gradeFeedback = submission.feedback ?? '';
+                this.gradeDecision = submission.decision ?? (submission.passed ? 'passed' : 'failed');
+            },
+            matches(name, email, phone) {
                 const q = this.search.trim().toLowerCase();
-                const matchesSearch = !q || name.toLowerCase().includes(q) || email.toLowerCase().includes(q);
-                const matchesStatus = this.statusFilter === 'all' || status === this.statusFilter;
-                return matchesSearch && matchesStatus;
-            }
+                return !q || name.toLowerCase().includes(q) || email.toLowerCase().includes(q) || phone.toLowerCase().includes(q);
+            },
+            filteredSubmissions: @js($submissions->map(fn ($submission) => [
+                'name' => $submission->student?->user?->name ?? 'Unknown Student',
+                'email' => $submission->student?->user?->email ?? '',
+                'phone' => $submission->student?->mobile_phone ?? $submission->student?->user?->phone ?? '',
+                'status' => $submission->status,
+            ])->values()),
+            hasResults() {
+                return this.filteredSubmissions.some(submission => this.matches(submission.name, submission.email, submission.phone));
+            },
          }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+
+            @if (session('success'))
+                <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+            @if ($errors->any())
+                <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <p class="font-semibold">Please correct the review:</p>
+                    <ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
 
             {{-- Top Navigation & Header --}}
             <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-7">
@@ -50,45 +78,6 @@
                     </a>
                 </div>
             </div>
-         
-
-            {{-- Description & Instructions --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6">
-                    <div class="flex items-center gap-2.5 mb-4">
-                        <div class="w-8 h-8 rounded-lg bg-[#182F5A]/5 dark:bg-slate-800 text-[#182F5A] dark:text-sky-400 flex items-center justify-center">
-                            <iconify-icon icon="lucide:align-left" class="text-base"></iconify-icon>
-                        </div>
-                        <h2 class="text-base font-bold text-[#182F5A] dark:text-white">Description</h2>
-                    </div>
-
-                    @if ($assignment->description)
-                        <div class="text-sm leading-7 text-slate-600 dark:text-slate-300 whitespace-pre-line">
-                            {{ $assignment->description }}
-                        </div>
-                    @else
-                        <p class="text-sm text-slate-400">No description provided.</p>
-                    @endif
-                </section>
-
-                <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6">
-                    <div class="flex items-center gap-2.5 mb-4">
-                        <div class="w-8 h-8 rounded-lg bg-[#1968b2]/10 text-[#1968b2] flex items-center justify-center">
-                            <iconify-icon icon="lucide:list-checks" class="text-base"></iconify-icon>
-                        </div>
-                        <h2 class="text-base font-bold text-[#182F5A] dark:text-white">Instructions</h2>
-                    </div>
-
-                    @if ($assignment->instructions)
-                        <div class="text-sm leading-7 text-slate-600 dark:text-slate-300 whitespace-pre-line">
-                            {{ $assignment->instructions }}
-                        </div>
-                    @else
-                        <p class="text-sm text-slate-400">No instructions provided.</p>
-                    @endif
-                </section>
-            </div>
-
             {{-- Attachment --}}
             @if ($assignment->attachment)
                 <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 sm:p-6 mb-6">
@@ -103,11 +92,16 @@
                             </div>
                         </div>
 
-                        <a href="{{ asset('storage/' . $assignment->attachment) }}"
+                        <a href="{{ $assignment->attachment_url }}"
                            target="_blank"
                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#182F5A] hover:bg-[#155b9d] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0">
+                            <iconify-icon icon="lucide:external-link" class="text-base"></iconify-icon>
+                            <span>View</span>
+                        </a>
+                        <a href="{{ $assignment->attachment_url }}" download
+                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0">
                             <iconify-icon icon="lucide:download" class="text-base"></iconify-icon>
-                            <span>Download / View</span>
+                            <span>Download</span>
                         </a>
                     </div>
                 </section>
@@ -130,38 +124,12 @@
 
                     @if ($submissions->count())
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                            <div class="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-                                <button type="button"
-                                        @click="statusFilter = 'all'"
-                                        :class="statusFilter === 'all' ? 'bg-white dark:bg-slate-900 text-[#182F5A] dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
-                                    All
-                                </button>
-                                <button type="button"
-                                        @click="statusFilter = 'submitted'"
-                                        :class="statusFilter === 'submitted' ? 'bg-white dark:bg-slate-900 text-[#182F5A] dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
-                                    Submitted ({{ $pendingReviewCount }})
-                                </button>
-                                <button type="button"
-                                        @click="statusFilter = 'graded'"
-                                        :class="statusFilter === 'graded' ? 'bg-white dark:bg-slate-900 text-[#182F5A] dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
-                                    Graded ({{ $gradedCount }})
-                                </button>
-                                <button type="button"
-                                        @click="statusFilter = 'returned'"
-                                        :class="statusFilter === 'returned' ? 'bg-white dark:bg-slate-900 text-[#182F5A] dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
-                                    Returned ({{ $returnedCount }})
-                                </button>
-                            </div>
 
                             <div class="relative w-full sm:w-60">
                                 <iconify-icon icon="lucide:search" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></iconify-icon>
                                 <input type="text"
                                        x-model="search"
-                                       placeholder="Search student..."
+                                       placeholder="Search student name or phone..."
                                        class="w-full h-9 pl-9 pr-4 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2]">
                             </div>
                         </div>
@@ -186,24 +154,36 @@
                                     @php
                                         $studentName = $submission->student?->user?->name ?? 'Unknown Student';
                                         $studentEmail = $submission->student?->user?->email ?? '';
+                                        $studentPhone = $submission->student?->mobile_phone ?? $submission->student?->user?->phone ?? '';
+                                        $decision = $submission->status === 'resubmission_required'
+                                            ? 'resubmission_required'
+                                            : ($submission->status === 'graded'
+                                                ? ($submission->passed ? 'passed' : 'failed')
+                                                : 'passed');
                                         $payload = [
                                             'student' => $studentName,
                                             'email' => $studentEmail,
+                                            'phone' => $studentPhone,
                                             'submitted_at' => $submission->submitted_at?->format('d M Y, h:i A') ?? 'Not submitted',
                                             'status' => $submission->status,
+                                            'decision' => $decision,
                                             'marks' => $submission->marks,
                                             'total_marks' => $assignment->total_marks,
                                             'file' => $submission->file ? basename($submission->file) : null,
-                                            'file_url' => $submission->file ? asset('storage/' . $submission->file) : null,
+                                            'file_url' => $submission->file_url,
                                             'comment' => $submission->comment,
                                             'feedback' => $submission->feedback,
+                                            'grade_url' => role_route('role.tasks.submissions.grade', ['task' => $assignment, 'submission' => $submission]),
                                         ];
                                     @endphp
 
-                                    <tr x-show="matches(@js($studentName), @js($studentEmail), '{{ $submission->status }}')"
+                                    <tr x-show="matches(@js($studentName), @js($studentEmail), @js($studentPhone))"
                                         class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                                         <td class="px-6 py-4">
                                             <div class="font-semibold text-sm text-[#182F5A] dark:text-white">{{ $studentName }}</div>
+                                            @if ($studentPhone)
+                                                <div class="text-xs text-slate-500 mt-0.5">{{ $studentPhone }}</div>
+                                            @endif
                                             @if ($studentEmail)
                                                 <div class="text-xs text-slate-500 mt-0.5">{{ $studentEmail }}</div>
                                             @endif
@@ -223,16 +203,21 @@
                                         </td>
 
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            @if ($submission->status === 'graded')
+                            @if ($submission->status === 'graded' && $submission->passed)
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                                                     <iconify-icon icon="lucide:check-circle-2" class="text-xs"></iconify-icon>
-                                                    <span>Graded</span>
+                                    <span>Passed</span>
                                                 </span>
-                                            @elseif ($submission->status === 'returned')
+                                            @elseif ($submission->status === 'resubmission_required')
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
                                                     <iconify-icon icon="lucide:rotate-ccw" class="text-xs"></iconify-icon>
                                                     <span>Returned</span>
                                                 </span>
+                            @elseif ($submission->status === 'graded')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">
+                                    <iconify-icon icon="lucide:x-circle" class="text-xs"></iconify-icon>
+                                    <span>Not passed</span>
+                                </span>
                                             @else
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-[#1968b2] border border-sky-200/80">
                                                     <iconify-icon icon="lucide:clock" class="text-xs"></iconify-icon>
@@ -253,7 +238,7 @@
 
                                         <td class="px-6 py-4 whitespace-nowrap text-right">
                                             <button type="button"
-                                                    @click="activeSubmission = @js($payload)"
+                                                    @click="openSubmission(@js($payload))"
                                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1968b2] hover:bg-[#155b9d] text-white text-xs font-semibold transition-colors cursor-pointer">
                                                 <iconify-icon icon="lucide:eye" class="text-sm"></iconify-icon>
                                                 <span>View</span>
@@ -261,6 +246,15 @@
                                         </td>
                                     </tr>
                                 @endforeach
+                                <tr x-cloak x-show="!hasResults()">
+                                    <td colspan="5" class="px-6 py-14 text-center">
+                                        <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                                            <iconify-icon icon="lucide:filter-x" class="text-2xl"></iconify-icon>
+                                        </div>
+                                        <h3 class="mt-3 text-base font-bold text-[#182F5A] dark:text-white">No matching submissions</h3>
+                                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Try a different student name, phone number, or status.</p>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -283,11 +277,12 @@
              @keydown.escape.window="activeSubmission = null"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
             <div @click.outside="activeSubmission = null"
-                 class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+                 class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl">
                 <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                     <div>
                         <h3 class="text-base font-bold text-[#182F5A] dark:text-white" x-text="activeSubmission?.student"></h3>
                         <p class="text-xs text-slate-500" x-text="activeSubmission?.email"></p>
+                        <p class="text-xs text-slate-500" x-text="activeSubmission?.phone"></p>
                     </div>
                     <button type="button"
                             @click="activeSubmission = null"
@@ -315,6 +310,7 @@
                                 <span class="font-semibold text-slate-700 dark:text-slate-200 truncate" x-text="activeSubmission?.file"></span>
                             </div>
                             <a :href="activeSubmission?.file_url"
+                               download
                                target="_blank"
                                class="text-xs font-semibold text-[#1968b2] hover:underline shrink-0">
                                 Download
@@ -338,6 +334,39 @@
                         </div>
                     </template>
                 </div>
+
+                <form method="POST" :action="activeSubmission?.grade_url" class="px-6 pb-6 space-y-4 border-t border-slate-100 dark:border-slate-800 pt-5">
+                    @csrf
+                    @method('PUT')
+                    <h4 class="text-sm font-bold text-[#182F5A] dark:text-white">Review and grade</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Mark (out of {{ $assignment->total_marks }})
+                            <input type="number" name="marks" x-model="gradeMarks" min="0" max="{{ $assignment->total_marks }}" step="0.01" required
+                                   class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-white">
+                        </label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Result
+                            <select name="decision" x-model="gradeDecision" required
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-white">
+                                <option value="passed">Passed</option>
+                                <option value="failed">Not passed</option>
+                                <option value="resubmission_required">Request resubmission</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Feedback or note for student
+                        <textarea name="feedback" x-model="gradeFeedback" rows="4" maxlength="10000"
+                                  class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-white"></textarea>
+                    </label>
+                    <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1968b2] hover:bg-[#155b9d] text-white text-sm font-semibold transition-colors">
+                            <iconify-icon icon="lucide:save" class="text-base"></iconify-icon>
+                            Save review
+                        </button>
+                    </div>
+                </form>
 
                 <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                     <button type="button"

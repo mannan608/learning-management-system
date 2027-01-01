@@ -59,6 +59,14 @@ trait HandlesFiles
             return $storage->delete($key);
         }
 
+        // Older assignment files were saved on Laravel's public disk.
+        if ($disk === self::PUBLIC_DISK && ! str_starts_with($path, 'uploads/')) {
+            $legacyPublicDisk = Storage::disk('public');
+            if ($legacyPublicDisk->exists($path)) {
+                return $legacyPublicDisk->delete($path);
+            }
+        }
+
         // Backward compatibility with files previously written to public_path().
         $legacyPath = public_path($path);
         if (is_file($legacyPath)) {
@@ -93,6 +101,11 @@ trait HandlesFiles
 
         if ($disk === self::PUBLIC_DISK && str_starts_with($path, 'uploads/')) {
             return asset($path);
+        }
+
+        // Keep URLs for files created before uploads were moved to public/uploads.
+        if ($disk === self::PUBLIC_DISK) {
+            return asset('storage/' . ltrim($path, '/'));
         }
 
         return Storage::disk($disk)->url($path);

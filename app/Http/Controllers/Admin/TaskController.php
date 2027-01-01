@@ -6,14 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment\Assignment;
 use App\Models\Assignment\AssignmentSubmission;
 use App\Models\Course\Course;
+use App\Traits\HandlesFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    use HandlesFiles;
+
     public function index(Request $request)
     {
         $request->user()->can('assignment.list') || abort(403);
@@ -43,7 +46,7 @@ class TaskController extends Controller
         $data = $this->validatedData($request);
         $data['created_by'] = $request->user()->id;
         $data['attachment'] = $request->hasFile('attachment')
-            ? $request->file('attachment')->store('assignments', 'public')
+            ? $this->uploadFile($request->file('attachment'), 'assignments')
             : null;
 
         Assignment::create($data);
@@ -55,6 +58,10 @@ class TaskController extends Controller
     {
         $request->user()->can('assignment.view') || abort(403);
         $task->load(['course', 'submissions.student.user']);
+        $task->submissions->each(fn (AssignmentSubmission $submission) =>
+            $submission->setAttribute('file_url', $this->fileUrl($submission->file))
+        );
+        $task->setAttribute('attachment_url', $this->fileUrl($task->attachment));
 
         return view('backend.pages.task.show', ['assignment' => $task, 'course' => $task->course]);
     }
@@ -62,6 +69,7 @@ class TaskController extends Controller
     public function edit(Request $request, string $role, Assignment $task): View
     {
         $request->user()->can('assignment.edit') || abort(403);
+        $task->setAttribute('attachment_url', $this->fileUrl($task->attachment));
 
         return view('backend.pages.task.create', ['courses' => Course::orderBy('name')->get(), 'assignment' => $task]);
     }
@@ -72,12 +80,11 @@ class TaskController extends Controller
         $data = $this->validatedData($request);
 
         if ($request->boolean('remove_attachment') && $task->attachment) {
-            Storage::disk('public')->delete($task->attachment);
+            $this->deleteFile($task->attachment);
             $data['attachment'] = null;
         }
         if ($request->hasFile('attachment')) {
-            if ($task->attachment) Storage::disk('public')->delete($task->attachment);
-            $data['attachment'] = $request->file('attachment')->store('assignments', 'public');
+            $data['attachment'] = $this->replaceFile($request->file('attachment'), $task->attachment, 'assignments');
         }
 
         $task->update($data);
@@ -88,10 +95,56 @@ class TaskController extends Controller
     public function destroy(Request $request, string $role, Assignment $task): RedirectResponse
     {
         $request->user()->can('assignment.delete') || abort(403);
-        if ($task->attachment) Storage::disk('public')->delete($task->attachment);
+        $this->deleteFile($task->attachment);
         $task->delete();
 
         return redirect()->route('role.tasks.index', ['role' => $role])->with('success', 'Assignment deleted successfully.');
+    }
+
+    public function grade(Request $request, string $role, Assignment $task, AssignmentSubmission $submission): RedirectResponse
+    {
+        $request->user()->can('assignment.view') || abort(403);
+        abort_unless($submission->assignment_id === $task->id, 404);
+
+        $data = $request->validate([
+            'marks' => ['required', 'numeric', 'min:0', 'max:' . $task->total_marks],
+            'feedback' => ['nullable', 'string', 'max:10000'],
+            'decision' => ['required', Rule::in(['passed', 'failed', 'resubmission_required'])],
+        ]);
+
+        $decision = $data['decision'];
+        DB::transaction(function () use ($submission, $data, $decision, $request) {
+            $reviewedAt = now();
+            $submission->update([
+                'marks' => $data['marks'],
+                'feedback' => $data['feedback'] ?? null,
+                'status' => $decision === 'resubmission_required' ? 'resubmission_required' : 'graded',
+                'passed' => $decision === 'resubmission_required' ? null : $decision === 'passed',
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => $reviewedAt,
+            ]);
+
+            $submission->assignmentReview()->updateOrCreate([], [
+                'reviewer_id' => $request->user()->id,
+                'marks' => $data['marks'],
+                'feedback' => $data['feedback'] ?? null,
+                'decision' => $decision,
+                'reviewed_at' => $reviewedAt,
+            ]);
+
+            if ($decision === 'resubmission_required') {
+                $studentAssignment = $submission->assignment->assignmentStudents()
+                    ->firstOrNew(['student_id' => $submission->student_id]);
+                $studentAssignment->max_attempts = max(
+                    (int) ($studentAssignment->max_attempts ?: 1),
+                    $submission->attempt_number + 1
+                );
+                $studentAssignment->save();
+            }
+        });
+
+        return redirect()->route('role.tasks.show', ['role' => $role, 'task' => $task])
+            ->with('success', 'Submission reviewed and result saved.');
     }
 
     private function validatedData(Request $request): array

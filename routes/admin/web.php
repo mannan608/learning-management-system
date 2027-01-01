@@ -190,6 +190,7 @@ Route::prefix('{role}')
 
         //Task Management
         Route::resource('tasks', TaskController::class);
+        Route::put('tasks/{task}/submissions/{submission}/grade', [TaskController::class, 'grade'])->name('tasks.submissions.grade');
 
         Route::resource('pages', PageController::class);
         Route::resource('contacts', ContactController::class);

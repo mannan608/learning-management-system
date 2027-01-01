@@ -150,8 +150,8 @@
                                     <h2 class="text-lg font-bold text-[#182F5A]">Your Submission</h2>
                                 </div>
 
-                                @if ($isGraded && $submission->marks !== null)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-sm font-bold text-emerald-700 tabular-nums">
+                                @if ($submission->marks !== null)
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-bold tabular-nums {{ $submission->status === 'resubmission_required' ? 'bg-amber-50 border-amber-200/80 text-amber-800' : 'bg-emerald-50 border-emerald-200/80 text-emerald-700' }}">
                                         <iconify-icon icon="lucide:trophy" class="text-sm"></iconify-icon>
                                         <span>{{ $submission->marks }} / {{ $assignment->total_marks }}</span>
                                     </span>
@@ -179,11 +179,16 @@
                                             </div>
                                         </div>
 
-                                        <a href="{{ asset('storage/' . $submission->file) }}"
+                                        <a href="{{ $submission->file_url }}"
                                            target="_blank"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1968b2] bg-white border border-slate-200 hover:bg-sky-50 hover:border-sky-200 transition-colors shrink-0">
                                             <iconify-icon icon="lucide:external-link" class="text-sm"></iconify-icon>
                                             <span>View</span>
+                                        </a>
+                                        <a href="{{ $submission->file_url }}" download
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors shrink-0">
+                                            <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
+                                            <span>Download</span>
                                         </a>
                                     </div>
                                 @endif
@@ -234,9 +239,14 @@
                                     </p>
                                 </div>
 
-                                <a href="{{ asset('storage/' . $assignment->attachment) }}"
+                                <a href="{{ $assignment->attachment_url }}"
                                    target="_blank"
                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#182F5A] hover:bg-[#155b9d] text-white text-sm font-semibold transition-colors">
+                                    <iconify-icon icon="lucide:external-link" class="text-base"></iconify-icon>
+                                    <span>View File</span>
+                                </a>
+                                <a href="{{ $assignment->attachment_url }}" download
+                                   class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-white text-sm font-semibold transition-colors">
                                     <iconify-icon icon="lucide:download" class="text-base"></iconify-icon>
                                     <span>Download File</span>
                                 </a>
