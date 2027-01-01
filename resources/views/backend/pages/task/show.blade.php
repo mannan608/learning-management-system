@@ -2,59 +2,10 @@
 
 @section('content')
     @php
-        // Remove this block once passing real $course and $assignment from your controller
-        $course = (object) [
-            'id' => 1,
-            'name' => 'HLTAID011 – Provide First Aid & CPR',
-        ];
-
-        $assignment = (object) [
-            'id' => 12,
-            'title' => 'Practical Scenario Assessment: Workplace Emergency',
-            'description' => 'Assessors verify that the learner can apply DRSABCD, coordinate emergency response, and document a compliant workplace incident report.',
-            'instructions' => "1. Review the attached shop-floor incident brief.\n2. Verify the student's DRSABCD sequence and AED pad placement notes.\n3. Confirm duty-of-care obligations and record final competency marks.",
-            'due_date' => now()->addDays(3)->setTime(17, 0),
-            'total_marks' => 100,
-            'status' => 'active',
-            'attachment' => 'assignments/hltaid011/workplace-emergency-brief.pdf',
-            'submissions' => collect([
-                (object) [
-                    'id' => 101,
-                    'student' => (object) ['user' => (object) ['name' => 'Liam Carter', 'email' => 'liam.carter@example.edu.au']],
-                    'submitted_at' => now()->subHours(18),
-                    'status' => 'graded',
-                    'marks' => 92,
-                    'file' => 'submissions/liam-carter-incident-report.pdf',
-                    'comment' => 'Completed full DRSABCD checklist and hazard log.',
-                    'feedback' => 'Strong hazard identification and clear timeline.',
-                ],
-                (object) [
-                    'id' => 102,
-                    'student' => (object) ['user' => (object) ['name' => 'Priya Nair', 'email' => 'priya.nair@example.edu.au']],
-                    'submitted_at' => now()->subHours(5),
-                    'status' => 'submitted',
-                    'marks' => null,
-                    'file' => 'submissions/priya-nair-emergency-plan.docx',
-                    'comment' => 'Attached revised AED placement diagram.',
-                    'feedback' => null,
-                ],
-                (object) [
-                    'id' => 103,
-                    'student' => (object) ['user' => (object) ['name' => 'Noah Jenkins', 'email' => 'noah.jenkins@example.edu.au']],
-                    'submitted_at' => now()->subDays(2),
-                    'status' => 'returned',
-                    'marks' => 64,
-                    'file' => 'submissions/noah-jenkins-draft.pdf',
-                    'comment' => 'Initial draft submitted.',
-                    'feedback' => 'Please expand on post-incident reporting and sharps disposal.',
-                ],
-            ]),
-        ];
-
         $submissions = $assignment->submissions;
         $gradedCount = $submissions->where('status', 'graded')->count();
-        $pendingReviewCount = $submissions->where('status', 'submitted')->count();
-        $returnedCount = $submissions->where('status', 'returned')->count();
+        $pendingReviewCount = $submissions->whereIn('status', ['submitted', 'under_review'])->count();
+        $returnedCount = $submissions->where('status', 'resubmission_required')->count();
         $isOverdue = $assignment->due_date && $assignment->due_date->isPast();
     @endphp
 
@@ -75,7 +26,7 @@
             {{-- Top Navigation & Header --}}
             <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-7">
                 <div class="space-y-2 min-w-0">
-                    <a href="{{ '#' /* role_route('role.assignments.index', ['course' => $course]) */ }}"
+                    <a href="{{ role_route('role.tasks.index') }}"
                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#1968b2] transition-colors">
                         <iconify-icon icon="lucide:arrow-left" class="text-sm"></iconify-icon>
                         <span>Back to Assignments</span>
@@ -92,77 +43,14 @@
                 </div>
 
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ '#' /* role_route('role.assignments.edit', ['course' => $course, 'assignment' => $assignment]) */ }}"
+                    <a href="{{ role_route('role.tasks.edit', ['task' => $assignment]) }}"
                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1968b2] hover:bg-[#155b9d] active:scale-[0.99] text-white text-sm font-semibold shadow-xs transition-all">
                         <iconify-icon icon="lucide:pencil" class="text-base"></iconify-icon>
                         <span>Edit Assignment</span>
                     </a>
                 </div>
             </div>
-
-            {{-- Overview KPI Cards --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <span>Due Date</span>
-                        <iconify-icon icon="lucide:calendar-clock" class="text-base {{ $isOverdue ? 'text-rose-500' : 'text-[#1968b2]' }}"></iconify-icon>
-                    </div>
-                    @if ($assignment->due_date)
-                        <p class="mt-2 text-lg font-bold tabular-nums {{ $isOverdue ? 'text-rose-600' : 'text-[#182F5A] dark:text-white' }}">
-                            {{ $assignment->due_date->format('d M Y') }}
-                        </p>
-                        <p class="text-xs text-slate-500 tabular-nums mt-0.5">
-                            {{ $assignment->due_date->format('h:i A') }}
-                        </p>
-                    @else
-                        <p class="mt-2 text-lg font-bold text-slate-400">No deadline</p>
-                    @endif
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <span>Total Marks</span>
-                        <iconify-icon icon="lucide:award" class="text-base text-[#e4ba70]"></iconify-icon>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold text-[#182F5A] dark:text-white tabular-nums">
-                        {{ $assignment->total_marks }}
-                    </p>
-                    <p class="text-xs text-slate-500 mt-0.5">Maximum score</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <span>Status</span>
-                        <iconify-icon icon="lucide:activity" class="text-base text-[#1968b2]"></iconify-icon>
-                    </div>
-                    <div class="mt-2.5">
-                        @if ($assignment->status === 'active')
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#70bf47]"></span>
-                                <span>Active</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                <span>Inactive</span>
-                            </span>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <span>Submissions</span>
-                        <iconify-icon icon="lucide:inbox" class="text-base text-[#1968b2]"></iconify-icon>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold text-[#182F5A] dark:text-white tabular-nums">
-                        {{ $submissions->count() }}
-                    </p>
-                    <p class="text-xs text-slate-500 tabular-nums mt-0.5">
-                        {{ $gradedCount }} graded · {{ $pendingReviewCount }} to review
-                    </p>
-                </div>
-            </div>
+         
 
             {{-- Description & Instructions --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">

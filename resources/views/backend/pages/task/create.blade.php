@@ -2,16 +2,6 @@
 
 @section('content')
     @php
-        // Remove this dummy block once passing real $courses (and optional $assignment) from your controller
-        if (!isset($courses)) {
-            $courses = collect([
-                (object) ['id' => 1, 'name' => 'HLTAID011 – Provide First Aid & CPR'],
-                (object) ['id' => 2, 'name' => 'CHC30121 – Certificate III in Early Childhood Education and Care'],
-                (object) ['id' => 3, 'name' => 'HLTAID009 – Provide Cardiopulmonary Resuscitation'],
-            ]);
-        }
-
-        // Toggle between create (null) and edit (object) while previewing
         $assignment = $assignment ?? null;
 
         $isEdit = isset($assignment) && !empty($assignment?->id);
@@ -57,20 +47,14 @@
 
             {{-- Header --}}
             <div class="mb-7 space-y-2">
-                <a href="{{ '#'; /* role_route('role.assignments.index') */ }}"
+                <a href="{{ role_route('role.tasks.index') }}"
                     class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#1968b2] transition-colors">
                     <iconify-icon icon="lucide:arrow-left" class="text-sm"></iconify-icon>
                     <span>Back to Assignments</span>
                 </a>
 
                 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                    <div>
-                        <div
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1968b2] mb-1">
-                            <iconify-icon icon="{{ $isEdit ? 'lucide:file-pen-line' : 'lucide:file-plus-2' }}"
-                                class="text-sm"></iconify-icon>
-                            <span>{{ $isEdit ? 'Update Assessment' : 'New Assessment' }}</span>
-                        </div>
+                    <div>                        
                         <h1 class="text-2xl sm:text-3xl font-bold text-[#182F5A] dark:text-white tracking-tight">
                             {{ $isEdit ? 'Edit Assignment' : 'Create Assignment' }}
                         </h1>
@@ -111,7 +95,7 @@
 
             {{-- Shared Create / Update Form --}}
             <form method="POST"
-                action="{{ '#'; /* $isEdit ? role_route('role.assignments.update', ['assignment' => $assignment]) : role_route('role.assignments.store') */ }}"
+                action="{{ $isEdit ? role_route('role.tasks.update', ['task' => $assignment]) : role_route('role.tasks.store') }}"
                 enctype="multipart/form-data" @submit="submitting = true" class="space-y-6">
                 @csrf
                 @if ($isEdit)
@@ -139,7 +123,7 @@
                                 Course <span class="text-rose-600">*</span>
                             </label>
                             <select id="course_id" name="course_id" required
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
                                 <option value="">Select a course</option>
                                 @foreach ($courses as $course)
                                     <option value="{{ $course->id }}" @selected(old('course_id', $assignment->course_id ?? null) == $course->id)>
@@ -158,7 +142,7 @@
                             <input type="text" id="title" name="title"
                                 value="{{ old('title', $assignment->title ?? '') }}" required
                                 placeholder="e.g. First Aid Risk Assessment"
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
                         </div>
 
                         {{-- Description --}}
@@ -169,7 +153,7 @@
                             </label>
                             <textarea id="description" name="description" rows="3"
                                 placeholder="Brief summary of the assessment shown on assignment cards..."
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">{{ old('description', $assignment->description ?? '') }}</textarea>
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">{{ old('description', $assignment->description ?? '') }}</textarea>
                         </div>
 
                         {{-- Instructions --}}
@@ -180,7 +164,7 @@
                             </label>
                             <textarea id="instructions" name="instructions" rows="7"
                                 placeholder="Provide step-by-step instructions, evidence criteria, and formatting notes..."
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">{{ old('instructions', $assignment->instructions ?? '') }}</textarea>
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 px-4 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">{{ old('instructions', $assignment->instructions ?? '') }}</textarea>
                         </div>
                     </div>
                 </section>
@@ -198,6 +182,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div><label for="assignment_type"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Assigned
+                                To</label><select id="assignment_type" name="assignment_type"
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm">
+                                <option value="all_students" @selected(old('assignment_type', $assignment->assignment_type ?? 'all_students') === 'all_students')>All students</option>
+                                <option value="individual" @selected(old('assignment_type', $assignment->assignment_type ?? 'all_students') === 'individual')>Individual</option>
+                            </select></div>
                         {{-- Due Date --}}
                         <div>
                             <label for="due_date"
@@ -205,7 +196,7 @@
                                 Due Date
                             </label>
                             <input type="datetime-local" id="due_date" name="due_date" value="{{ $dueDateValue }}"
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
                         </div>
 
                         {{-- Total Marks --}}
@@ -216,7 +207,7 @@
                             </label>
                             <input type="number" id="total_marks" name="total_marks"
                                 value="{{ old('total_marks', $assignment->total_marks ?? 100) }}" min="1" required
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
                         </div>
 
                         {{-- Status --}}
@@ -226,7 +217,8 @@
                                 Status
                             </label>
                             <select id="status" name="status"
-                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2.5 text-sm focus:outline-none focus:ring-0 focus:ring-[#1968b2]/20 focus:border-[#1968b2] transition-all">
+                                <option value="draft" @selected(old('status', $assignment->status ?? 'active') === 'draft')>Draft</option>
                                 <option value="active" @selected(old('status', $assignment->status ?? 'active') === 'active')>
                                     Active
                                 </option>
@@ -334,7 +326,7 @@
 
                 {{-- Actions --}}
                 <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
-                    <a href="{{ '#'; /* role_route('role.assignments.index') */ }}"
+                    <a href="{{ role_route('role.tasks.index') }}"
                         class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 text-sm font-semibold transition-colors">
                         Cancel
                     </a>

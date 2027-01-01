@@ -105,14 +105,14 @@ class MenuHelper
                         'permission' => 'quizzes.list',
                     ],
                      [
-                        'name' => 'Course Quiz',
-                         'route' => 'role.quizzes.index',
-                        'permission' => 'quizzes.list',
-                    ],
-                    [
                         'name' => 'Tasks',
                         'route' => 'role.tasks.index',
-                        'permission' => 'task.list',
+                        'permission' => 'assignment.list',
+                    ],
+                    [
+                        'name' => 'Course Role & Permission',
+                        'route' => 'role.course-permissions.index',
+                        'permission' => 'course-permission.list',
                     ],
                     // [
                     //     'name' => 'Quizs',
