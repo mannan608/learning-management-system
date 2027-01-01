@@ -181,7 +181,7 @@
                         </h2>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="grid grid-cols-2 gap-5">
                         <div><label for="assignment_type"
                                 class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Assigned
                                 To</label><select id="assignment_type" name="assignment_type"

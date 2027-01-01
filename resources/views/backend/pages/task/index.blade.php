@@ -17,10 +17,14 @@
          x-data="{
             statusFilter: 'all',
             courseFilter: 'all',
+            filteredAssignments: @js($assignments->getCollection()->map(fn ($assignment) => ['course' => $assignment->course?->name ?? 'Unknown course', 'status' => $assignment->status])->values()),
             matches(course, status) {
                 const matchesStatus = this.statusFilter === 'all' || status === this.statusFilter;
                 const matchesCourse = this.courseFilter === 'all' || course === this.courseFilter;
                 return matchesStatus && matchesCourse;
+            },
+            hasFilteredAssignments() {
+                return this.filteredAssignments.some(assignment => this.matches(assignment.course, assignment.status));
             },
             resetFilters() {
                 this.statusFilter = 'all';
@@ -310,6 +314,19 @@
                                         </td>
                                     </tr>
                                 @endforeach
+                                <tr x-show="!hasFilteredAssignments()">
+                                    <td colspan="7" class="px-6 py-14 text-center">
+                                        <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                                            <iconify-icon icon="lucide:filter-x" class="text-2xl"></iconify-icon>
+                                        </div>
+                                        <h3 class="mt-3 text-base font-bold text-[#182F5A] dark:text-white">No matching assignments</h3>
+                                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Try changing the status or course filter.</p>
+                                        <button type="button" @click="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#1968b2] bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors cursor-pointer">
+                                            <iconify-icon icon="lucide:rotate-ccw" class="text-sm"></iconify-icon>
+                                            <span>Reset filters</span>
+                                        </button>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

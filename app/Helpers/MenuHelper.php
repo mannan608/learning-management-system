@@ -105,7 +105,7 @@ class MenuHelper
                         'permission' => 'quizzes.list',
                     ],
                      [
-                        'name' => 'Tasks',
+                        'name' => 'Tasks/Assignments',
                         'route' => 'role.tasks.index',
                         'permission' => 'assignment.list',
                     ],
@@ -114,31 +114,9 @@ class MenuHelper
                         'route' => 'role.course-permissions.index',
                         'permission' => 'course-permission.list',
                     ],
-                    // [
-                    //     'name' => 'Quizs',
-                    //     'route' => 'role.quizzes.index',
-                    //     'permission' => 'quizzes.list',
-                    // ], 
-                    // [
-                    //     'name' => 'Assignments',
-                    //     'route' => 'role.assignments.index',
-                    //     'permission' => 'assignment.list',
-                    // ],            
+                               
                 ],
             ],
-
-
-            // [
-            //     'name' => 'Settings',
-            //     'icon' => 'setting',
-            //     'subItems' => [                    
-            //         [
-            //             'name' => 'Training Centers',
-            //             'route' => 'role.training-centers.index',
-            //             'permission' => 'training-centers.list',
-            //         ],                    
-            //     ],
-            // ],
 
 
             [
